@@ -1,0 +1,18 @@
+{
+  "name": "newsroom-multiviewer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Multiviewer for live news channels in a newsroom",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "verify-catalog": "node scripts/verify-catalog.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
