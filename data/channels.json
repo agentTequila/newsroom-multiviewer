@@ -7,7 +7,6 @@
   { "id": "desh-tv-live", "name": "Desh TV LIVE", "nameBn": "দেশ টিভি লাইভ", "section": "bd-news", "source": { "type": "youtubeChannel", "channelId": "UCqyt55f3byoK8rjgO0LBe4Q" } },
   { "id": "ekhon-tv", "name": "EKHON TV", "nameBn": "এখন টিভি", "section": "bd-news", "source": { "type": "youtubeChannel", "channelId": "UCWVqdPTigfQ-cSNwG7O9MeA" } },
   { "id": "ekattor-tv", "name": "Ekattor TV", "nameBn": "একাত্তর টিভি", "section": "bd-news", "source": { "type": "youtubeChannel", "channelId": "UCtqvtAVmad5zywaziN6CbfA" } },
-  { "id": "gtv-news", "name": "GTV News", "nameBn": "জিটিভি নিউজ", "section": "bd-news", "source": { "type": "youtubeChannel", "channelId": "UCjIi0uZg4h5Ar8gvLDTrGwA" } },
   { "id": "independent-television", "name": "Independent Television", "nameBn": "ইনডিপেনডেন্ট টেলিভিশন", "section": "bd-news", "source": { "type": "youtubeChannel", "channelId": "UCATUkaOHwO9EP_W87zCiPbA" } },
   { "id": "jamuna-tv", "name": "Jamuna TV", "nameBn": "যমুনা টিভি", "section": "bd-news", "source": { "type": "youtubeChannel", "channelId": "UCN6sm8iHiPd0cnoUardDAnw" } },
   { "id": "news24-live", "name": "NEWS24 LIVE", "nameBn": "নিউজ ২৪ লাইভ", "section": "bd-news", "source": { "type": "youtubeChannel", "channelId": "UCb2O5Uo4a26CdTE7_2QA-jA" } },
