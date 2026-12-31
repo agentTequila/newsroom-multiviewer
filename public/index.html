@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Newsroom Multiviewer</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="app">
+    <header id="topbar">
+      <div class="brand">
+        <button id="menu-btn" type="button" aria-label="Toggle channel list" title="Toggle channel list">☰</button>
+        <h1>Newsroom Multiviewer</h1>
+      </div>
+      <div id="layout-pills" role="group" aria-label="Wall layout"></div>
+      <button id="fullscreen-btn" type="button" aria-label="Toggle fullscreen" title="Fullscreen" aria-pressed="false">⛶</button>
+    </header>
+    <div class="body">
+      <aside id="sidebar" aria-label="Channels">
+        <div class="search-wrap">
+          <input id="search-input" type="search" placeholder="Search channels…" aria-label="Search channels" autocomplete="off">
+        </div>
+        <div id="channel-list" aria-live="polite"></div>
+        <button id="add-link-btn" type="button">＋ Add link</button>
+      </aside>
+      <main id="wall" aria-label="Video wall"></main>
+    </div>
+  </div>
+
+  <dialog id="add-dialog" aria-labelledby="add-dialog-title">
+    <form id="add-form" method="dialog">
+      <h2 id="add-dialog-title">Add a custom link</h2>
+      <label for="add-name">Name</label>
+      <input id="add-name" type="text" maxlength="60" required placeholder="e.g. Somoy TV Live" autocomplete="off">
+      <label for="add-url">YouTube link</label>
+      <input id="add-url" type="text" required placeholder="https://www.youtube.com/@channel or https://youtu.be/…" autocomplete="off">
+      <p id="add-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button id="add-cancel" type="button">Cancel</button>
+        <button id="add-submit" type="submit">Add link</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
