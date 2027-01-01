@@ -85,7 +85,12 @@ let tiles = [];
 let tileStates = Array.from({ length: 16 }, () => ({ visible: false, key: null }));
 let statusChecker = null;
 let autoDefaultPending = false;
+let autoDefaultStarted = false;
+let geoDone = false;
 const defaultDescriptions = new Map();
+const LOCAL_FOCUS_CHANNEL_ID = 'channel-one-news';
+const LOCAL_DEFAULT_LAYOUT = 'focus-6';
+const LOCAL_DEFAULT_SLOTS = 6;
 
 const layoutDef = () => getLayout(store.current.layout);
 const visibleSlotCount = () => layoutDef().slots;
@@ -655,7 +660,8 @@ function setWallNotice(text, ms = 12000) {
   }
 }
 
-async function handlePresetClick(presetId) {
+async function handlePresetClick(presetId, { auto = false } = {}) {
+  if (!auto) autoDefaultPending = false;
   if (presetBusy) return;
   if (!catalog) {
     pickerNoticeText = catalogError ? "Couldn't load channels — press Retry." : 'Channels are still loading — one moment.';
@@ -671,15 +677,24 @@ async function handlePresetClick(presetId) {
   renderPicker();
   try {
     const homeCountryForBuild = presetId === 'local' ? (store.homeCountry || detectedCountry || null) : null;
+    const isLocalDefault = presetId === 'local';
+    const buildLayout = isLocalDefault ? LOCAL_DEFAULT_LAYOUT : 'focus-4';
+    const buildSlots = isLocalDefault ? LOCAL_DEFAULT_SLOTS : 4;
+    const focusChannelId = isLocalDefault ? LOCAL_FOCUS_CHANNEL_ID : null;
     const result = await buildPreset({
       preset: presetId,
       channels: catalog,
       homeCountry: homeCountryForBuild,
       countryLabel: homeCountryForBuild ? countryName(homeCountryForBuild) : null,
       checkLive: async (channel) => apiLive(channel.source, { force: false }),
-      concurrency: 4,
+      // The local default needs deterministic rank order (Channel One + top 5);
+      // checking sequentially avoids faster lower-ranked channels jumping ahead.
+      concurrency: isLocalDefault ? 1 : 4,
       cap: 16,
-      target: 4,
+      target: buildSlots,
+      layout: buildLayout,
+      slotCount: buildSlots,
+      focusChannelId,
       onResult: (channel, res) => {
         if (!res || !['live', 'offline', 'error'].includes(res.status)) return;
         try { statusChecker.update(channel.source, res); } catch { /* ignore */ }
@@ -1257,6 +1272,15 @@ function hydrateFromCatalog() {
   }
 }
 
+function maybeAutoDefault() {
+  if (!autoDefaultPending || autoDefaultStarted) return;
+  if (!catalog || !geoDone) return;
+  if (screen !== 'picker' || sharedWall || hasAssigned()) return;
+  autoDefaultStarted = true;
+  autoDefaultPending = false;
+  handlePresetClick('local', { auto: true });
+}
+
 async function loadCatalog() {
   catalogError = false;
   renderPicker();
@@ -1272,6 +1296,7 @@ async function loadCatalog() {
     hydrateFromCatalog();
     renderSidebar();
     renderPicker();
+    maybeAutoDefault();
   } catch {
     catalog = null;
     catalogError = true;
@@ -1283,14 +1308,18 @@ async function loadCatalog() {
 async function loadGeo() {
   try {
     const res = await fetch('/api/geo', { headers: { accept: 'application/json' } });
-    if (!res.ok) return;
-    const data = await res.json();
-    const code = data && typeof data.country === 'string' ? data.country : null;
-    if (code && /^[A-Z]{2}$/.test(code) && code !== 'XX' && code !== 'T1') {
-      detectedCountry = code;
-      renderPicker();
+    if (res.ok) {
+      const data = await res.json();
+      const code = data && typeof data.country === 'string' ? data.country : null;
+      if (code && /^[A-Z]{2}$/.test(code) && code !== 'XX' && code !== 'T1') {
+        detectedCountry = code;
+        renderPicker();
+      }
     }
-  } catch { /* geo failure is silent */ }
+  } catch { /* geo failure is silent */ } finally {
+    geoDone = true;
+    maybeAutoDefault();
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -1649,6 +1678,8 @@ function boot() {
   });
 
   loadSharedFromHash();
+  autoDefaultPending = !hasAssigned() && store.walls.length === 0 && !sharedWall
+    && (!location.hash || location.hash === '#');
   if (isNarrow() && !store.ui.collapsed) {
     // Start narrow screens with the sidebar collapsed so the wall is visible.
     store = reduce(store, { type: 'toggleCollapsed' });
@@ -1667,7 +1698,7 @@ function boot() {
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
   });
 }
 

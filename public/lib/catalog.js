@@ -201,17 +201,22 @@ function snapshotOf(channel) {
   };
 }
 
-function buildFocusWall(liveEntries, fillerEntries, { slotCount = FOCUS_SLOTS, layout = 'focus-4', focusChannelId = null } = {}) {
+function buildFocusWall(liveEntries, fillerEntries, { slotCount = FOCUS_SLOTS, layout = 'focus-4', focusChannelId = null, focusChannel = null } = {}) {
   const slots = new Array(MAX_SLOTS).fill(null);
-  const chosen = liveEntries.slice(0, slotCount);
-  const fillers = fillerEntries.slice(0, Math.max(0, slotCount - chosen.length));
-  const ordered = [...chosen, ...fillers];
-  if (focusChannelId) {
-    const idx = ordered.findIndex((ch) => ch && ch.id === focusChannelId);
-    if (idx > 0) {
-      const [picked] = ordered.splice(idx, 1);
-      ordered.unshift(picked);
-    }
+  const focusEntry = focusChannel || (focusChannelId
+    ? [...liveEntries, ...fillerEntries].find((ch) => ch && ch.id === focusChannelId) || null
+    : null);
+  let ordered;
+  if (focusEntry) {
+    // Pin the requested focus channel in slot 0 (even if it is currently
+    // offline); fill the remaining slots with the top live channels first.
+    const restSlots = Math.max(0, slotCount - 1);
+    const others = [...liveEntries, ...fillerEntries].filter((ch) => ch && ch.id !== focusEntry.id);
+    ordered = [focusEntry, ...others.slice(0, restSlots)];
+  } else {
+    const chosen = liveEntries.slice(0, slotCount);
+    const fillers = fillerEntries.slice(0, Math.max(0, slotCount - chosen.length));
+    ordered = [...chosen, ...fillers];
   }
   for (let i = 0; i < ordered.length && i < slotCount; i++) slots[i] = snapshotOf(ordered[i]);
   return { layout, slots, selected: 0, expanded: null, unmuted: null };
@@ -312,11 +317,15 @@ async function runCategory({ category, channels, checkLive, concurrency, cap, ta
     ),
     category,
   );
+  let focusChannel = null;
   if (focusChannelId) {
     const i = candidates.findIndex((c) => c && c.id === focusChannelId);
-    if (i > 0) {
-      const [picked] = candidates.splice(i, 1);
-      candidates.unshift(picked);
+    if (i !== -1) {
+      focusChannel = candidates[i];
+      if (i > 0) {
+        const [picked] = candidates.splice(i, 1);
+        candidates.unshift(picked);
+      }
     }
   }
   const { acceptedLive, nonLive, checkedCount } = await runChecks({
@@ -330,7 +339,7 @@ async function runCategory({ category, channels, checkLive, concurrency, cap, ta
   const liveChannels = acceptedLive.slice().sort((a, b) => a.index - b.index).map((x) => x.channel);
   const fillerChannels = nonLive.slice().sort((a, b) => a.index - b.index).map((x) => x.channel);
   const liveCount = liveChannels.length;
-  const wall = buildFocusWall(liveChannels, fillerChannels, { slotCount, layout, focusChannelId });
+  const wall = buildFocusWall(liveChannels, fillerChannels, { slotCount, layout, focusChannelId, focusChannel });
   return { wall, liveCount, checkedCount, category };
 }
 

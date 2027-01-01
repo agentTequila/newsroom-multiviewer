@@ -1047,3 +1047,67 @@ test('buildPreset: target parameter controls early stop; slots still hold up to 
   assert.equal(result.checkedCount, 2);
   assert.deepEqual(snapshotIds(result).slice(0, 4), ['w-01', 'w-00', null, null]);
 });
+
+test('buildPreset: local focus-6 pins the focus channel in slot 0 and fills 5 ranked live channels', async () => {
+  const channels = [
+    ch('somoy-tv', { country: 'BD', categories: ['news'], ranks: { news: 1 } }),
+    ch('jamuna-tv', { country: 'BD', categories: ['news'], ranks: { news: 2 } }),
+    ch('channel-24', { country: 'BD', categories: ['news'], ranks: { news: 3 } }),
+    ch('dbc-news', { country: 'BD', categories: ['news'], ranks: { news: 4 } }),
+    ch('ntv-live', { country: 'BD', categories: ['news'], ranks: { news: 5 } }),
+    ch('rtv-live', { country: 'BD', categories: ['news'], ranks: { news: 6 } }),
+    ch('channel-one-news', { country: 'BD', categories: ['news'], ranks: { news: 12 } }),
+  ];
+  const result = await buildPreset({
+    preset: 'local',
+    channels,
+    homeCountry: 'BD',
+    checkLive: async () => ({ status: 'live' }),
+    layout: 'focus-6',
+    slotCount: 6,
+    target: 6,
+    focusChannelId: 'channel-one-news',
+  });
+  assert.equal(result.wall.layout, 'focus-6');
+  assert.deepEqual(snapshotIds(result).slice(0, 7), [
+    'channel-one-news',
+    'somoy-tv',
+    'jamuna-tv',
+    'channel-24',
+    'dbc-news',
+    'ntv-live',
+    null,
+  ]);
+});
+
+test('buildPreset: local focus-6 keeps the focus channel in slot 0 even when it is offline', async () => {
+  const channels = [
+    ch('somoy-tv', { country: 'BD', categories: ['news'], ranks: { news: 1 } }),
+    ch('jamuna-tv', { country: 'BD', categories: ['news'], ranks: { news: 2 } }),
+    ch('channel-24', { country: 'BD', categories: ['news'], ranks: { news: 3 } }),
+    ch('dbc-news', { country: 'BD', categories: ['news'], ranks: { news: 4 } }),
+    ch('ntv-live', { country: 'BD', categories: ['news'], ranks: { news: 5 } }),
+    ch('rtv-live', { country: 'BD', categories: ['news'], ranks: { news: 6 } }),
+    ch('channel-one-news', { country: 'BD', categories: ['news'], ranks: { news: 12 } }),
+  ];
+  const result = await buildPreset({
+    preset: 'local',
+    channels,
+    homeCountry: 'BD',
+    checkLive: async (channel) => (channel.id === 'channel-one-news' ? { status: 'offline' } : { status: 'live' }),
+    layout: 'focus-6',
+    slotCount: 6,
+    target: 6,
+    focusChannelId: 'channel-one-news',
+  });
+  assert.equal(result.wall.layout, 'focus-6');
+  assert.deepEqual(snapshotIds(result).slice(0, 7), [
+    'channel-one-news',
+    'somoy-tv',
+    'jamuna-tv',
+    'channel-24',
+    'dbc-news',
+    'ntv-live',
+    null,
+  ]);
+});

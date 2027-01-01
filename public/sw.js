@@ -1,5 +1,5 @@
 // Minimal service worker for installability + basic offline shell.
-const CACHE = 'newsroom-multiviewer-v2-shell-9';
+const CACHE = 'newsroom-multiviewer-v2-shell-10';
 const SHELL = [
   './',
   './index.html',
@@ -55,14 +55,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for app shell/static.
+  // Network-first for the app shell/static files so deploys take effect
+  // immediately; fall back to the cache when offline.
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const cached = await cache.match(req, { ignoreSearch: true });
-    const fetchPromise = fetch(req).then((res) => {
+    try {
+      const res = await fetch(req);
       if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
       return res;
-    }).catch(() => null);
-    return cached || (await fetchPromise) || (await cache.match('./index.html')) || Response.error();
+    } catch {
+      const cached = await cache.match(req, { ignoreSearch: true });
+      return cached || (await cache.match('./index.html')) || Response.error();
+    }
   })());
 });

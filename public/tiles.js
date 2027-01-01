@@ -57,6 +57,7 @@ export function createTile(options) {
   let label = defaultLabel('placeholder');
   let videoId = null;
   let player = null;
+  let fallbackIframe = null;
   let playerSeq = 0;
   let runToken = 0;
   let timerId = null;
@@ -149,6 +150,12 @@ export function createTile(options) {
     }, ms);
   }
 
+  function destroyFallback() {
+    if (!fallbackIframe) return;
+    try { fallbackIframe.remove(); } catch { /* ignore */ }
+    fallbackIframe = null;
+  }
+
   function destroyPlayer() {
     playerSeq++;
     const p = player;
@@ -156,6 +163,7 @@ export function createTile(options) {
     if (p) {
       try { p.destroy(); } catch { /* ignore */ }
     }
+    destroyFallback();
   }
 
   function applyAudio() {
@@ -202,7 +210,10 @@ export function createTile(options) {
     iframe.style.width = '100%';
     iframe.style.height = '100%';
     iframe.style.border = '0';
-    iframe.onload = () => { setStatus('playing'); applyAudio(); setTimeout(() => applyAudio(), 1000); };
+    iframe.onload = () => {
+      if (fallbackIframe !== iframe) return;
+      setStatus('playing');
+    };
     fallbackIframe = iframe;
     playerHostEl.appendChild(iframe);
   }
@@ -415,7 +426,7 @@ export function createTile(options) {
     }
     // Client-side fallback: load channel live embed directly (user IP) when server lookup fails.
     if (snapshot && snapshot.source && snapshot.source.type === 'youtubeChannel' && snapshot.source.channelId) {
-      mountChannelEmbed(snapshot.source.channelId);
+      if (!fallbackIframe) mountChannelEmbed(snapshot.source.channelId);
       if (!isFixed(snapshot) && autoUpdate) schedule(timings.retryMs, () => { runResolve({ force: true, reason: 'retry' }); });
       return;
     }
