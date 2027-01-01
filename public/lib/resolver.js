@@ -79,10 +79,10 @@ export function createResolver(options = {}) {
       const known = handleToChannel.get(source.handle);
       const handlePath = source.handle.startsWith('/') ? source.handle : `/${source.handle}`;
       url = known
-        ? `https://www.youtube.com/channel/${known}/live?hl=en`
-        : `https://www.youtube.com${handlePath}/live?hl=en`;
+        ? `https://www.youtube.com/channel/${known}/live?hl=en&gl=BD`
+        : `https://www.youtube.com${handlePath}/live?hl=en&gl=BD`;
     } else {
-      url = `https://www.youtube.com/channel/${source.channelId}/live?hl=en`;
+      url = `https://www.youtube.com/channel/${source.channelId}/live?hl=en&gl=BD`;
     }
 
     const res = await fetchImpl(url, {

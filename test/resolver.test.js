@@ -74,7 +74,7 @@ test('resolves a channel to its current live video', async () => {
   const h = harness([ok(LIVE())]);
   assert.deepEqual(await h.resolver.resolve(CH), { status: 'live', videoId: 'Gd66yq0Qy8Q' });
   assert.equal(h.calls.length, 1);
-  assert.equal(h.calls[0].url, 'https://www.youtube.com/channel/UCxHoBXkY88Tb8z1Ssj6CWsQ/live?hl=en');
+  assert.equal(h.calls[0].url, 'https://www.youtube.com/channel/UCxHoBXkY88Tb8z1Ssj6CWsQ/live?hl=en&gl=BD');
   assert.match(h.calls[0].init.headers['user-agent'], /Mozilla/);
   assert.equal(h.calls[0].init.headers['accept-language'], 'en-US,en;q=0.9');
   assert.equal(h.calls[0].init.redirect, 'follow');
@@ -305,28 +305,28 @@ test('handle sources resolve to a channel id and then use the channel url', asyn
   const handle = { type: 'youtubeChannel', handle: '@somoytv' };
   const h = harness([ok(LIVE()), ok(LIVE())]);
   assert.deepEqual(await h.resolver.resolve(handle), { status: 'live', videoId: 'Gd66yq0Qy8Q' });
-  assert.equal(h.calls[0].url, 'https://www.youtube.com/@somoytv/live?hl=en');
+  assert.equal(h.calls[0].url, 'https://www.youtube.com/@somoytv/live?hl=en&gl=BD');
   h.advance(180_000);
   await h.resolver.resolve(handle);
-  assert.equal(h.calls[1].url, 'https://www.youtube.com/channel/UCxHoBXkY88Tb8z1Ssj6CWsQ/live?hl=en');
+  assert.equal(h.calls[1].url, 'https://www.youtube.com/channel/UCxHoBXkY88Tb8z1Ssj6CWsQ/live?hl=en&gl=BD');
 });
 
 test('an offline handle page with a canonical channel id also maps the handle', async () => {
   const handle = { type: 'youtubeChannel', handle: '@notlive' };
   const h = harness([ok(OFFLINE('UCX6OQ3DkcsbYNE6H8uQQuVA')), ok(OFFLINE('UCX6OQ3DkcsbYNE6H8uQQuVA'))]);
   assert.deepEqual(await h.resolver.resolve(handle), { status: 'offline' });
-  assert.equal(h.calls[0].url, 'https://www.youtube.com/@notlive/live?hl=en');
+  assert.equal(h.calls[0].url, 'https://www.youtube.com/@notlive/live?hl=en&gl=BD');
   h.advance(60_000);
   await h.resolver.resolve(handle);
-  assert.equal(h.calls[1].url, 'https://www.youtube.com/channel/UCX6OQ3DkcsbYNE6H8uQQuVA/live?hl=en');
+  assert.equal(h.calls[1].url, 'https://www.youtube.com/channel/UCX6OQ3DkcsbYNE6H8uQQuVA/live?hl=en&gl=BD');
 });
 
 test('c and user handle paths are requested at their path', async () => {
   const h = harness([ok(LIVE()), ok(LIVE())]);
   await h.resolver.resolve({ type: 'youtubeChannel', handle: '/c/SomeName' });
   await h.resolver.resolve({ type: 'youtubeChannel', handle: '/user/OtherName' });
-  assert.equal(h.calls[0].url, 'https://www.youtube.com/c/SomeName/live?hl=en');
-  assert.equal(h.calls[1].url, 'https://www.youtube.com/user/OtherName/live?hl=en');
+  assert.equal(h.calls[0].url, 'https://www.youtube.com/c/SomeName/live?hl=en&gl=BD');
+  assert.equal(h.calls[1].url, 'https://www.youtube.com/user/OtherName/live?hl=en&gl=BD');
 });
 
 test('cache read and write failures do not break resolution', async () => {
