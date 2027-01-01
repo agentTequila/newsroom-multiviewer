@@ -115,7 +115,6 @@ test('lookup failures become cached errors', async () => {
   const failures = [
     () => Promise.reject(new Error('network')),
     () => ({ ok: false, status: 429, text: async () => 'slow down' }),
-    () => ok('<html><body>Before you continue to YouTube</body></html>'),
   ];
   for (const bad of failures) {
     const h = harness([bad, bad]);
@@ -128,6 +127,21 @@ test('lookup failures become cached errors', async () => {
     assert.deepEqual(await h.resolver.resolve(CH), expected);
     assert.equal(h.calls.length, 2);
   }
+});
+
+test('consent/unknown page falls back to embed then caches error if still unresolved', async () => {
+  const consent = () => ok('<html><body>Before you continue to YouTube</body></html>');
+  const h = harness([consent, consent, consent, consent]);
+  const expected = { status: 'error', message: 'YouTube lookup failed' };
+  assert.deepEqual(await h.resolver.resolve(CH), expected);
+  // primary (unknown) + embed fallback (unknown) = 2 calls
+  assert.equal(h.calls.length, 2);
+  h.advance(19_999);
+  assert.deepEqual(await h.resolver.resolve(CH), expected);
+  assert.equal(h.calls.length, 2);
+  h.advance(1);
+  assert.deepEqual(await h.resolver.resolve(CH), expected);
+  assert.equal(h.calls.length, 4);
 });
 
 test('serves the last good video for a while when a refresh fails', async () => {

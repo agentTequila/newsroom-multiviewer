@@ -73,34 +73,79 @@ export function createResolver(options = {}) {
     }
   }
 
-  async function lookup(source) {
-    let url;
-    if (source.type === 'youtubeChannel' && source.handle) {
-      const known = handleToChannel.get(source.handle);
-      const handlePath = source.handle.startsWith('/') ? source.handle : `/${source.handle}`;
-      url = known
-        ? `https://www.youtube.com/channel/${known}/live?hl=en&gl=BD`
-        : `https://www.youtube.com${handlePath}/live?hl=en&gl=BD`;
-    } else {
-      url = `https://www.youtube.com/channel/${source.channelId}/live?hl=en&gl=BD`;
+  function extractVideoIdFromAny(html) {
+    if (typeof html !== 'string') return null;
+    const patterns = [
+      /<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})"/,
+      /<meta property="og:url" content="https:\/\/www\.youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})"/,
+      /"videoId":"([A-Za-z0-9_-]{11})"/,
+      /[?&]v=([A-Za-z0-9_-]{11})/,
+    ];
+    for (const p of patterns) {
+      const m = html.match(p);
+      if (m && m[1]) return m[1];
     }
+    return null;
+  }
 
+  async function fetchText(url) {
     const res = await fetchImpl(url, {
       headers: HEADERS,
       redirect: 'follow',
       signal: AbortSignal.timeout(fetchTimeoutMs),
     });
     if (!res.ok) throw new Error(`YouTube returned ${res.status}`);
-    const page = parseLivePage(await res.text());
+    return await res.text();
+  }
 
-    if (page.status === 'live') {
-      if (source.handle && page.channelId) handleToChannel.set(source.handle, page.channelId);
-      return { status: 'live', videoId: page.videoId };
+  async function lookup(source) {
+    let url;
+    let channelId = source.type === 'youtubeChannel' ? (source.channelId || null) : null;
+    if (source.type === 'youtubeChannel' && source.handle) {
+      const known = handleToChannel.get(source.handle);
+      const handlePath = source.handle.startsWith('/') ? source.handle : `/${source.handle}`;
+      url = known
+        ? `https://www.youtube.com/channel/${known}/live?hl=en&gl=BD`
+        : `https://www.youtube.com${handlePath}/live?hl=en&gl=BD`;
+      if (known) channelId = known;
+    } else {
+      url = `https://www.youtube.com/channel/${source.channelId}/live?hl=en&gl=BD`;
     }
-    if (page.status === 'offline') {
-      if (source.handle && page.channelId) handleToChannel.set(source.handle, page.channelId);
-      return { status: 'offline' };
+
+    let primaryErr = null;
+    let parsed = null;
+    try {
+      const html = await fetchText(url);
+      parsed = parseLivePage(html);
+      if (parsed.status === 'live') {
+        if (source.handle && parsed.channelId) handleToChannel.set(source.handle, parsed.channelId);
+        return { status: 'live', videoId: parsed.videoId };
+      }
+      if (parsed.status === 'offline') {
+        if (source.handle && parsed.channelId) handleToChannel.set(source.handle, parsed.channelId);
+        return { status: 'offline' };
+      }
+      // Unknown/consent page: remember channelId if found, try embed fallback below.
+      channelId = channelId || parsed.channelId || null;
+      if (source.handle && parsed.channelId) handleToChannel.set(source.handle, parsed.channelId);
+      const directVid = extractVideoIdFromAny(html);
+      if (directVid) return { status: 'live', videoId: directVid };
+    } catch (err) {
+      primaryErr = err;
     }
+
+    // Fallback only for unknown/consent-blocked pages (not for network/HTTP errors).
+    if (!primaryErr && channelId) {
+      try {
+        const embedHtml = await fetchText(`https://www.youtube.com/embed/live_stream?channel=${channelId}&hl=en&gl=BD`);
+        const vid = extractVideoIdFromAny(embedHtml);
+        if (vid) return { status: 'live', videoId: vid };
+      } catch {
+        // ignore fallback errors
+      }
+    }
+
+    if (primaryErr) throw primaryErr;
     throw new Error('Unrecognised YouTube page');
   }
 
