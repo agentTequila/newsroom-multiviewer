@@ -1111,3 +1111,90 @@ test('buildPreset: local focus-6 keeps the focus channel in slot 0 even when it 
     null,
   ]);
 });
+
+test('buildPreset: BD local focus-6 uses the preferred six-channel lineup', async () => {
+  const channels = [
+    ch('channel-one-news', { country: 'BD', categories: ['news'], ranks: { news: 12 } }),
+    ch('somoy-tv', { country: 'BD', categories: ['news'], ranks: { news: 1 } }),
+    ch('jamuna-tv', { country: 'BD', categories: ['news'], ranks: { news: 2 } }),
+    ch('channel-24', { country: 'BD', categories: ['news'], ranks: { news: 3 } }),
+    ch('dbc-news', { country: 'BD', categories: ['news'], ranks: { news: 4 } }),
+    ch('ntv-live', { country: 'BD', categories: ['news'], ranks: { news: 5 } }),
+    ch('news24-live', { country: 'BD', categories: ['news'], ranks: { news: 11 } }),
+    ch('star-news', { country: 'BD', categories: ['news'], ranks: { news: 16 } }),
+  ];
+  const result = await buildPreset({
+    preset: 'local',
+    channels,
+    homeCountry: 'BD',
+    checkLive: async () => ({ status: 'live' }),
+    concurrency: 1,
+    layout: 'focus-6',
+    slotCount: 6,
+    target: 6,
+    focusChannelId: 'channel-one-news',
+  });
+  assert.equal(result.wall.layout, 'focus-6');
+  assert.deepEqual(snapshotIds(result).slice(0, 7), [
+    'channel-one-news',
+    'somoy-tv',
+    'jamuna-tv',
+    'channel-24',
+    'dbc-news',
+    'star-news',
+    null,
+  ]);
+});
+
+test('buildPreset: BD local focus-6 falls back to News 24 before other ranked channels', async () => {
+  const channels = [
+    ch('channel-one-news', { country: 'BD', categories: ['news'], ranks: { news: 12 } }),
+    ch('somoy-tv', { country: 'BD', categories: ['news'], ranks: { news: 1 } }),
+    ch('jamuna-tv', { country: 'BD', categories: ['news'], ranks: { news: 2 } }),
+    ch('channel-24', { country: 'BD', categories: ['news'], ranks: { news: 3 } }),
+    ch('dbc-news', { country: 'BD', categories: ['news'], ranks: { news: 4 } }),
+    ch('ntv-live', { country: 'BD', categories: ['news'], ranks: { news: 5 } }),
+    ch('news24-live', { country: 'BD', categories: ['news'], ranks: { news: 11 } }),
+    ch('star-news', { country: 'BD', categories: ['news'], ranks: { news: 16 } }),
+  ];
+  const result = await buildPreset({
+    preset: 'local',
+    channels,
+    homeCountry: 'BD',
+    checkLive: async (channel) => (channel.id === 'star-news' ? { status: 'offline' } : { status: 'live' }),
+    concurrency: 1,
+    layout: 'focus-6',
+    slotCount: 6,
+    target: 6,
+    focusChannelId: 'channel-one-news',
+  });
+  assert.deepEqual(snapshotIds(result).slice(0, 7), [
+    'channel-one-news',
+    'somoy-tv',
+    'jamuna-tv',
+    'channel-24',
+    'dbc-news',
+    'news24-live',
+    null,
+  ]);
+});
+
+test('buildPreset: local news for other countries keeps top-ranked channels', async () => {
+  const channels = [
+    ch('in-three', { country: 'IN', categories: ['news'], ranks: { news: 3 } }),
+    ch('in-one', { country: 'IN', categories: ['news'], ranks: { news: 1 } }),
+    ch('in-two', { country: 'IN', categories: ['news'], ranks: { news: 2 } }),
+    ch('in-four', { country: 'IN', categories: ['news'], ranks: { news: 4 } }),
+  ];
+  const result = await buildPreset({
+    preset: 'local',
+    channels,
+    homeCountry: 'IN',
+    checkLive: async () => ({ status: 'live' }),
+    concurrency: 1,
+    layout: 'focus-6',
+    slotCount: 6,
+    target: 6,
+  });
+  assert.deepEqual(snapshotIds(result).slice(0, 4), ['in-one', 'in-two', 'in-three', 'in-four']);
+});

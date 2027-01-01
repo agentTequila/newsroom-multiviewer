@@ -28,3 +28,8 @@ test('tile overlay idles at 50% and uses small transparent icon controls', () =>
   assert.match(btn, /height:\s*24px/);
   assert.doesNotMatch(css, /\.tile-volume/);
 });
+
+test('active tile controls glow without swapping icons', () => {
+  assert.match(css, /\.tile-btn\.is-on[^{]*\{[^}]*color:/);
+  assert.match(css, /\.tile-btn\.is-on[^{]*\{[^}]*drop-shadow/);
+});

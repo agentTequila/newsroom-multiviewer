@@ -8,7 +8,7 @@ import { encodeShare, decodeShare } from './lib/share.js';
 import { createStatusChecker } from './lib/status.js';
 import { PRESETS, buildSidebar, customList, countries, countryName, buildPreset } from './lib/catalog.js';
 import { parseYouTubeInput, isValidSource, sourceKey } from './lib/youtube.js';
-import { OVERLAY_IDLE_MS, TILE_CONTROLS, tileControlPresentation } from './lib/tileControls.js';
+import { OVERLAY_IDLE_MS, TILE_CONTROLS, TILE_ICON_PATHS, tileControlPresentation } from './lib/tileControls.js';
 import { createTile } from './tiles.js';
 
 // ---------------------------------------------------------------------------
@@ -178,15 +178,6 @@ async function apiVideoChannel(videoId) {
 // Tiles (16 fixed slots; hidden slots keep assignments but lose their players)
 // ---------------------------------------------------------------------------
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const ICON_PATHS = {
-  soundOff: ['M11 5 6 9H3v6h3l5 4V5Z', 'm16 9 5 6', 'm21 9-5 6'],
-  soundOn: ['M11 5 6 9H3v6h3l5 4V5Z', 'M15.5 8.5a5 5 0 0 1 0 7', 'M18.5 5.5a9 9 0 0 1 0 13'],
-  resync: ['M20 11a8 8 0 0 0-14.9-3', 'M4 4v4h4', 'M4 13a8 8 0 0 0 14.9 3', 'M20 20v-4h-4'],
-  focus: ['M4 9V5a1 1 0 0 1 1-1h4', 'M20 9V5a1 1 0 0 0-1-1h-4', 'M4 15v4a1 1 0 0 0 1 1h4', 'M20 15v4a1 1 0 0 1-1 1h-4'],
-  expand: ['M8 3H3v5', 'M16 3h5v5', 'M8 21H3v-5', 'M16 21h5v-5'],
-  collapse: ['M3 8h5V3', 'M21 8h-5V3', 'M3 16h5v5', 'M21 16h-5v5'],
-  remove: ['M6 6l12 12', 'M18 6 6 18'],
-};
 
 function iconSvg(name) {
   const svg = document.createElementNS(SVG_NS, 'svg');
@@ -199,7 +190,7 @@ function iconSvg(name) {
   svg.setAttribute('aria-hidden', 'true');
   svg.setAttribute('focusable', 'false');
   svg.dataset.icon = name;
-  for (const d of ICON_PATHS[name] || []) {
+  for (const d of TILE_ICON_PATHS[name] || []) {
     const path = document.createElementNS(SVG_NS, 'path');
     path.setAttribute('d', d);
     svg.appendChild(path);
@@ -216,9 +207,6 @@ function setControlView(tile, action, view) {
     btn.setAttribute('aria-pressed', view.pressed ? 'true' : 'false');
     btn.classList.toggle('is-on', view.pressed === true);
   }
-  for (const [iconName, icon] of Object.entries(tile.btnIcons[action])) {
-    icon.hidden = iconName !== view.icon;
-  }
 }
 
 function buildTiles() {
@@ -234,17 +222,13 @@ function buildTiles() {
     const flashEl = h('div', { class: 'tile-flash', hidden: true });
     const nameEl = h('span', { class: 'tile-name' });
     const buttons = {};
-    const btnIcons = {};
     for (const control of TILE_CONTROLS) {
-      const iconNames = control.activeIcon ? [control.icon, control.activeIcon] : [control.icon];
-      const icons = {};
-      for (const iconName of iconNames) { const icon = iconSvg(iconName); icons[iconName] = icon; }
-      btnIcons[control.action] = icons;
-      const attrs = { title: control.title, 'aria-label': control.title };
-      if (control.action === 'listen') attrs['aria-pressed'] = 'false';
+      const view = tileControlPresentation(control.action, {});
+      const attrs = { title: view.title, 'aria-label': view.label };
+      if (view.pressed !== undefined) attrs['aria-pressed'] = view.pressed ? 'true' : 'false';
       buttons[control.action] = h('button', {
         class: 'tile-btn', type: 'button', dataset: { action: control.action }, attrs,
-      }, iconNames.map((iconName) => icons[iconName]));
+      }, iconSvg(view.icon));
     }
     const overlayEl = h('div', { class: 'tile-overlay' },
       h('div', { class: 'tile-overlay-top' },
@@ -276,7 +260,7 @@ function buildTiles() {
       getAutoUpdate: () => store.autoUpdate,
       getQuality: () => store.quality || 'auto',
     });
-    tiles.push({ root, playerHostEl, coverEl, statusEl, detailEl, flashEl, nameEl, buttons, btnIcons, focusBtn: buttons.focus, overlayEl, ctrl });
+    tiles.push({ root, playerHostEl, coverEl, statusEl, detailEl, flashEl, nameEl, buttons, focusBtn: buttons.focus, overlayEl, ctrl });
   }
 }
 
@@ -729,8 +713,8 @@ async function handlePresetClick(presetId, { auto = false } = {}) {
       homeCountry: homeCountryForBuild,
       countryLabel: homeCountryForBuild ? countryName(homeCountryForBuild) : null,
       checkLive: async (channel) => apiLive(channel.source, { force: false }),
-      // The local default needs deterministic rank order (Channel One + top 5);
-      // checking sequentially avoids faster lower-ranked channels jumping ahead.
+      // The local default needs deterministic ordering (Bangladesh lineup or
+      // top-ranked channels); sequential checks stop lower ranks jumping ahead.
       concurrency: isLocalDefault ? 1 : 4,
       cap: 16,
       target: buildSlots,

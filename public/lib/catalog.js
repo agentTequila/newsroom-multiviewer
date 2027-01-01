@@ -15,6 +15,21 @@ const CATEGORY_LABEL = { news: 'News', world: 'World News', business: 'Business'
 const MAX_SLOTS = 16;
 const FOCUS_SLOTS = 4;
 
+// Curated local-news lineup per country. Channel One stays pinned in slot 0;
+// the remaining IDs are tried in this order before other channels by rank.
+// News 24 is the first fallback when one of the six preferred channels is out.
+const LOCAL_PREFERRED_IDS = Object.freeze({
+  BD: Object.freeze([
+    'channel-one-news',
+    'somoy-tv',
+    'jamuna-tv',
+    'channel-24',
+    'dbc-news',
+    'star-news',
+    'news24-live',
+  ]),
+});
+
 const regionNames = new Map();
 
 /** Trim, NFC-normalise and lowercase text for search. Non-strings become ''. */
@@ -310,13 +325,31 @@ function runChecks({ candidates, checkLive, concurrency, cap, target, onResult }
   });
 }
 
-async function runCategory({ category, channels, checkLive, concurrency, cap, target, onResult, layout = 'focus-4', slotCount = FOCUS_SLOTS, focusChannelId = null }) {
+function prioritizeByIds(candidates, preferredIds) {
+  if (!Array.isArray(preferredIds) || preferredIds.length === 0) return candidates;
+  const available = new Map();
+  for (const candidate of candidates) available.set(candidate.id, candidate);
+  const ordered = [];
+  const used = new Set();
+  for (const id of preferredIds) {
+    if (typeof id !== 'string' || used.has(id) || !available.has(id)) continue;
+    ordered.push(available.get(id));
+    used.add(id);
+  }
+  for (const candidate of candidates) {
+    if (!used.has(candidate.id)) ordered.push(candidate);
+  }
+  return ordered;
+}
+
+async function runCategory({ category, channels, checkLive, concurrency, cap, target, onResult, layout = 'focus-4', slotCount = FOCUS_SLOTS, focusChannelId = null, preferredChannelIds = null }) {
   let candidates = sortByRank(
     (Array.isArray(channels) ? channels : []).filter(
       (c) => c && Array.isArray(c.categories) && c.categories.includes(category),
     ),
     category,
   );
+  candidates = prioritizeByIds(candidates, preferredChannelIds);
   let focusChannel = null;
   if (focusChannelId) {
     const i = candidates.findIndex((c) => c && c.id === focusChannelId);
@@ -411,7 +444,19 @@ export async function buildPreset({
       };
     }
 
-    const local = await runCategory({ category: 'news', channels: localCandidates, checkLive, concurrency, cap, target, onResult, layout, slotCount, focusChannelId });
+    const local = await runCategory({
+      category: 'news',
+      channels: localCandidates,
+      checkLive,
+      concurrency,
+      cap,
+      target,
+      onResult,
+      layout,
+      slotCount,
+      focusChannelId,
+      preferredChannelIds: LOCAL_PREFERRED_IDS[home] || null,
+    });
     if (local.liveCount > 0) {
       return {
         wall: local.wall,

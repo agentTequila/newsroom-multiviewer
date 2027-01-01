@@ -4,10 +4,11 @@ import assert from 'node:assert/strict';
 import {
   OVERLAY_IDLE_MS,
   TILE_CONTROLS,
+  TILE_ICON_PATHS,
   tileControlPresentation,
 } from '../public/lib/tileControls.js';
 
-test('tile controls are icon-only actions with mute-only sound', () => {
+test('tile controls are icon-only actions with a single volume icon', () => {
   assert.equal(OVERLAY_IDLE_MS, 3000);
   assert.deepEqual(
     TILE_CONTROLS.map((control) => control.action),
@@ -18,30 +19,50 @@ test('tile controls are icon-only actions with mute-only sound', () => {
     assert.ok(control.icon.length > 0, `${control.action}: icon`);
     assert.equal(typeof control.title, 'string');
     assert.ok(control.title.length > 0, `${control.action}: title`);
+    assert.equal('activeIcon' in control, false, `${control.action}: no swapped icon`);
     assert.equal('text' in control, false, `${control.action}: no visible text label`);
     assert.notEqual(control.action, 'volume');
+    assert.ok(Array.isArray(TILE_ICON_PATHS[control.icon]), `${control.action}: icon paths exist`);
+    assert.ok(TILE_ICON_PATHS[control.icon].length > 0, `${control.action}: icon paths non-empty`);
   }
+  assert.equal(TILE_CONTROLS.find((control) => control.action === 'listen').icon, 'volume');
+  assert.equal(TILE_CONTROLS.find((control) => control.action === 'expand').icon, 'expand');
 });
 
-test('sound control toggles between unmute and mute', () => {
-  const muted = tileControlPresentation('listen', { unmuted: false });
-  assert.equal(muted.icon, 'soundOff');
-  assert.equal(muted.title, 'Unmute this channel (M)');
-  assert.equal(muted.label, 'Unmute this channel');
-  assert.equal(muted.pressed, false);
-
-  const unmuted = tileControlPresentation('listen', { unmuted: true });
-  assert.equal(unmuted.icon, 'soundOn');
-  assert.equal(unmuted.title, 'Mute this channel (M)');
-  assert.equal(unmuted.label, 'Mute this channel');
-  assert.equal(unmuted.pressed, true);
+test('sound control keeps one volume icon and toggles its active state', () => {
+  assert.deepEqual(tileControlPresentation('listen', { unmuted: false }), {
+    icon: 'volume',
+    title: 'Unmute this channel (M)',
+    label: 'Unmute this channel',
+    pressed: false,
+  });
+  assert.deepEqual(tileControlPresentation('listen', { unmuted: true }), {
+    icon: 'volume',
+    title: 'Mute this channel (M)',
+    label: 'Mute this channel',
+    pressed: true,
+  });
 });
 
-test('expand control reflects the expanded tile state', () => {
-  assert.equal(tileControlPresentation('expand', { expanded: false }).icon, 'expand');
-  assert.equal(tileControlPresentation('expand', { expanded: false }).title, 'Expand tile (E)');
-  assert.equal(tileControlPresentation('expand', { expanded: true }).icon, 'collapse');
-  assert.equal(tileControlPresentation('expand', { expanded: true }).title, 'Collapse tile (E)');
+test('expand control keeps one expand icon and toggles its active state', () => {
+  assert.deepEqual(tileControlPresentation('expand', { expanded: false }), {
+    icon: 'expand',
+    title: 'Expand tile (E)',
+    label: 'Expand tile',
+    pressed: false,
+  });
+  assert.deepEqual(tileControlPresentation('expand', { expanded: true }), {
+    icon: 'expand',
+    title: 'Collapse tile (E)',
+    label: 'Collapse tile',
+    pressed: true,
+  });
+});
+
+test('focus icon is visually distinct from the expand icon', () => {
+  assert.ok(TILE_ICON_PATHS.focus.length > 0);
+  assert.ok(TILE_ICON_PATHS.expand.length > 0);
+  assert.notDeepEqual(TILE_ICON_PATHS.focus, TILE_ICON_PATHS.expand);
 });
 
 test('static tile controls expose accessible titles and labels', () => {

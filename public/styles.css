@@ -811,10 +811,16 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
   display: block;
   pointer-events: none;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+  transition: filter 140ms ease;
 }
 .tile-btn:hover:not(:disabled) { color: var(--accent); }
 .tile-btn:active:not(:disabled) { transform: scale(0.92); }
-.tile-btn.is-on, .tile-btn[aria-pressed="true"] { color: #7dd3fc; }
+.tile-btn.is-on,
+.tile-btn[aria-pressed="true"] { color: #7dd3fc; }
+.tile-btn.is-on svg,
+.tile-btn[aria-pressed="true"] svg {
+  filter: drop-shadow(0 0 4px rgba(125, 211, 252, 0.95)) drop-shadow(0 0 9px rgba(56, 189, 248, 0.55));
+}
 .tile-btn[data-action="remove"]:hover:not(:disabled) { color: var(--danger); }
 
 /* Expanded (solo) view */
