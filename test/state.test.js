@@ -168,6 +168,7 @@ test('emptyWall and emptyState return fresh defaults', () => {
     favorites: [],
     autoUpdate: true,
     volume: 100,
+    quality: 'auto',
     homeCountry: null,
     ui: { collapsed: false },
   });

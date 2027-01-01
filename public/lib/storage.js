@@ -7,6 +7,7 @@ import {
   emptyWall,
   getLayout,
   newId,
+  normalizeQuality,
   sanitizeSnapshot,
   sanitizeSource,
   sanitizeWall,
@@ -101,6 +102,7 @@ export function sanitizeState(value) {
     Number.isInteger(value.volume) && value.volume >= 0 && value.volume <= 100
       ? value.volume
       : defaults.volume;
+  const quality = normalizeQuality(value.quality);
   const homeCountry =
     typeof value.homeCountry === 'string' && /^[A-Z]{2}$/.test(value.homeCountry)
       ? value.homeCountry
@@ -118,6 +120,7 @@ export function sanitizeState(value) {
     favorites: sanitizeFavorites(value.favorites),
     autoUpdate,
     volume,
+    quality,
     homeCountry,
     ui: { collapsed },
   };

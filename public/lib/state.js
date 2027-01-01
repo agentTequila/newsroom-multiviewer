@@ -92,6 +92,13 @@ export function emptyWall(layout = 'focus-4') {
   };
 }
 
+export const QUALITY_OPTIONS = ['auto', '1080p', '720p'];
+
+export function normalizeQuality(value) {
+  if (value === '1080p' || value === '720p') return value;
+  return 'auto';
+}
+
 export function emptyState() {
   return {
     version: 2,
@@ -101,6 +108,7 @@ export function emptyState() {
     favorites: [],
     autoUpdate: true,
     volume: 100,
+    quality: 'auto',
     homeCountry: null,
     ui: { collapsed: false },
   };
@@ -404,6 +412,11 @@ export function reduce(state, action) {
       const { volume } = action;
       if (!Number.isInteger(volume) || volume < 0 || volume > 100 || volume === state.volume) return state;
       return { ...state, volume };
+    }
+    case 'setQuality': {
+      const quality = normalizeQuality(action.quality);
+      if (quality === (state.quality || 'auto')) return state;
+      return { ...state, quality };
     }
     case 'toggleAutoUpdate':
       return { ...state, autoUpdate: !state.autoUpdate };

@@ -7,6 +7,11 @@
   <meta name="description" content="Pick Local News, World News, Business or Sports and get a live Focus wall of official news channels. No signup. Everything personal stays in your browser.">
   <meta name="theme-color" content="#0b0f17">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -113,6 +118,7 @@
 
   <div id="wall" class="screen wall" hidden>
     <header id="wall-header" class="wall-header">
+      <button id="sidebar-toggle-btn" class="btn header-btn icon-btn" type="button" aria-label="Toggle channel sidebar" aria-expanded="true" title="Toggle sidebar (B)">☰</button>
       <button id="home-btn" class="brand-button" type="button" title="Back to the picker">
         <span class="brand-glyph small" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span>Newsroom Multiviewer</span>
@@ -134,7 +140,6 @@
         <button id="auto-update-btn" class="btn header-btn toggle" type="button" aria-pressed="true" title="Auto-update live streams (U)">Auto-update: On</button>
         <button id="resync-all-btn" class="btn header-btn" type="button" title="Resync all visible tiles (Shift+R)">Resync all</button>
         <button id="fullscreen-btn" class="btn header-btn icon-btn" type="button" aria-label="Enter fullscreen" title="Fullscreen">⛶</button>
-        <button id="sidebar-toggle-btn" class="btn header-btn icon-btn" type="button" aria-label="Toggle channel sidebar" aria-expanded="true" title="Toggle sidebar (B)">☰</button>
       </div>
     </header>
 

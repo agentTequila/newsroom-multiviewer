@@ -90,7 +90,7 @@ test('sanitizeState: empty object yields full defaults and drops extra fields', 
     other: 'drop',
   });
   assert.deepEqual(Object.keys(extra).sort(), [
-    'autoUpdate', 'current', 'custom', 'favorites', 'homeCountry', 'ui', 'version', 'volume', 'walls',
+    'autoUpdate', 'current', 'custom', 'favorites', 'homeCountry', 'quality', 'ui', 'version', 'volume', 'walls',
   ]);
   assert.equal(extra.version, 2);
   assert.equal('evil' in extra, false);

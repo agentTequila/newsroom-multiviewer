@@ -42,6 +42,7 @@ export function createTile(options) {
     resolveSource,
     createPlayerImpl = defaultCreatePlayer,
     getAutoUpdate,
+    getQuality,
     getDocumentHidden = () => typeof document !== 'undefined' && document.hidden === true,
     onStatus,
     onRestart,
@@ -49,6 +50,7 @@ export function createTile(options) {
 
   let timings = { ...TILE_TIMINGS, ...(options.timings || {}) };
   let autoUpdate = typeof getAutoUpdate === 'function' ? getAutoUpdate() !== false : true;
+  let desiredQuality = typeof getQuality === 'function' ? (getQuality() || 'auto') : 'auto';
 
   let snapshot = null;
   let status = 'placeholder';
@@ -189,6 +191,7 @@ export function createTile(options) {
     setStatus('loading');
     const p = createPlayerImpl(playerHostEl, {
       videoId: id,
+      quality: desiredQuality,
       onReady: () => {
         if (seq !== playerSeq) return;
         applyAudio();
@@ -311,7 +314,7 @@ export function createTile(options) {
     handleProblem(videoId);
   }
 
-  async function runResolve({ force = false, reason = 'poll' } = {}) {
+  async function runResolve({ force = false, reason = 'poll', remountSame = false } = {}) {
     if (!snapshot) return;
     const token = runToken;
     cancelTimer();
@@ -344,7 +347,7 @@ export function createTile(options) {
 
       const previousId = videoId;
       const alreadyMounted = player !== null && previousId === newId;
-      if (!alreadyMounted) {
+      if (!alreadyMounted || remountSame) {
         destroyPlayer();
         videoId = newId;
         pendingRestartNotice = previousId && previousId !== newId ? now() : null;
@@ -427,11 +430,11 @@ export function createTile(options) {
     embedBlocked = false;
     pendingRestartNotice = null;
 
-    // Keep an already-mounted player running while we re-check the source.
-    // Destroying first makes a working stream flicker/reload and turns any
-    // transient lookup failure into a broken tile.
+    // Manual resync should always refresh the actual player (same videoId too)
+    // so a DVR-drifted/stuck stream jumps back to the real live edge.
+    // We still avoid destroying first: resolve, then remount on result.
     if (player && videoId) {
-      runResolve({ force: true, reason: 'resync' });
+      runResolve({ force: true, reason: 'resync', remountSame: true });
       return;
     }
 
@@ -439,12 +442,21 @@ export function createTile(options) {
     destroyPlayer();
     videoId = null;
     setStatus('resolving');
-    runResolve({ force: true, reason: 'resync' });
+    runResolve({ force: true, reason: 'resync', remountSame: true });
   }
 
   function setAudio({ unmuted = false, volume = 100 } = {}) {
     desiredAudio = { unmuted: unmuted === true, volume: Math.max(0, Math.min(100, Math.round(Number(volume) || 0))) };
     applyAudio();
+  }
+
+  function setQuality(next) {
+    const q = next === '1080p' || next === '720p' ? next : 'auto';
+    if (q === desiredQuality) return;
+    desiredQuality = q;
+    if (player && typeof player.setPlaybackQuality === 'function') {
+      try { player.setPlaybackQuality(q); } catch {}
+    }
   }
 
   function setAutoUpdate(on) {
@@ -518,6 +530,7 @@ export function createTile(options) {
     resync,
     setAudio,
     setAutoUpdate,
+    setQuality,
     handleVisibility,
     destroy,
     getStatus: () => status,

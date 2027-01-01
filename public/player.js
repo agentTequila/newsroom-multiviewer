@@ -1,69 +1,99 @@
-// Thin wrapper around the YouTube IFrame Player API.
-// One module-level promise loads the API script; createPlayer makes one player.
-// The player is only ever driven by code: no YouTube controls or keyboard access.
+﻿// YouTube IFrame player wrapper for tile live engines.
 
-let apiPromise = null;
+const PLAYBACK = {
+  UNSTARTED: -1,
+  ENDED: 0,
+  PLAYING: 1,
+  PAUSED: 2,
+  BUFFERING: 3,
+  CUED: 5,
+};
+
+export function qualityToYt(quality) {
+  if (quality === '1080p') return 'hd1080';
+  if (quality === '720p') return 'hd720';
+  return null; // auto
+}
 
 export function loadYouTubeApi() {
-  if (apiPromise) return apiPromise;
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return Promise.reject(new Error('YouTube IFrame API requires a browser window'));
+  }
+  if (window.YT && typeof window.YT.Player === 'function') return Promise.resolve(window.YT);
+  if (window.__ytApiPromise) return window.__ytApiPromise;
 
-  apiPromise = new Promise((resolve, reject) => {
-    if (window.YT && window.YT.Player) {
-      resolve(window.YT);
-      return;
-    }
-
-    const previous = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => {
-      if (typeof previous === 'function') {
-        try { previous(); } catch { /* ignore foreign callback errors */ }
+  window.__ytApiPromise = new Promise((resolve, reject) => {
+    const prior = window.onYouTubeIframeAPIReady;
+    let done = false;
+    const finish = (fn, value) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      try { script.removeEventListener('error', onError); } catch {}
+      if (typeof prior === 'function' && window.onYouTubeIframeAPIReady === wrapped) {
+        window.onYouTubeIframeAPIReady = prior;
       }
-      if (window.YT && window.YT.Player) resolve(window.YT);
-      else reject(new Error('YouTube API loaded without Player'));
+      fn(value);
     };
+    const wrapped = () => {
+      try { if (typeof prior === 'function') prior(); } catch {}
+      if (window.YT && typeof window.YT.Player === 'function') finish(resolve, window.YT);
+    };
+    const onError = () => finish(reject, new Error('Failed to load YouTube IFrame API'));
+    const timer = setTimeout(() => finish(reject, new Error('Timed out loading YouTube IFrame API')), 15000);
 
+    window.onYouTubeIframeAPIReady = wrapped;
     const script = document.createElement('script');
     script.src = 'https://www.youtube.com/iframe_api';
     script.async = true;
-    script.onerror = () => {
-      // Allow a later retry to try loading the script again.
-      apiPromise = null;
-      reject(new Error('Failed to load YouTube API'));
-    };
-    document.head.appendChild(script);
+    script.onerror = onError;
+    (document.head || document.body || document.documentElement).appendChild(script);
+  }).catch((err) => {
+    // Allow a later retry if the network/script failed.
+    window.__ytApiPromise = null;
+    throw err;
   });
 
-  return apiPromise;
+  return window.__ytApiPromise;
 }
 
-export function createPlayer(hostEl, { videoId, onReady, onError, onStateChange }) {
+export function createPlayer(hostEl, { videoId, quality = 'auto', onReady, onError, onStateChange }) {
   const div = document.createElement('div');
   hostEl.appendChild(div);
 
   let destroyed = false;
   let player = null;
   let ready = false;
+  let currentQuality = quality;
+
+  const applyQuality = () => {
+    const ytq = qualityToYt(currentQuality);
+    if (!ytq) return;
+    call('setPlaybackQualityRange', ytq, ytq);
+    call('setPlaybackQuality', ytq);
+  };
 
   // The wrapper is returned immediately; the player is created once the
   // IFrame API script has loaded. Calls made before then are ignored, and
   // `onReady` fires after tiles.js has applied the desired audio state.
   const events = {
-    onReady: () => {
+    onReady: (e) => {
       if (destroyed) return;
       ready = true;
-      try {
-        player.mute();
-        player.playVideo();
-      } catch { /* player may already be gone */ }
-      if (typeof onReady === 'function') onReady();
+      player = e && e.target ? e.target : player;
+      applyQuality();
+      try { if (typeof onReady === 'function') onReady(player); } catch {}
     },
     onError: (e) => {
       if (destroyed) return;
-      if (typeof onError === 'function') onError(e && e.data);
+      const code = e && typeof e.data === 'number' ? e.data : 0;
+      try { if (typeof onError === 'function') onError(code); } catch {}
     },
     onStateChange: (e) => {
       if (destroyed) return;
-      if (typeof onStateChange === 'function') onStateChange(e && e.data);
+      const code = e && typeof e.data === 'number' ? e.data : -2;
+      if (code === PLAYBACK.PLAYING || code === PLAYBACK.BUFFERING) applyQuality();
+      try { if (typeof onStateChange === 'function') onStateChange(code); } catch {}
     },
   };
 
@@ -98,26 +128,33 @@ export function createPlayer(hostEl, { videoId, onReady, onError, onStateChange 
 
   const call = (name, ...args) => {
     if (destroyed || !ready || !player || typeof player[name] !== 'function') return;
-    try { player[name](...args); } catch { /* player may already be gone */ }
+    try { return player[name](...args); } catch {}
   };
 
   return {
+    play() { call('playVideo'); },
+    pause() { call('pauseVideo'); },
     mute() { call('mute'); },
     unmute() { call('unMute'); },
-    setVolume(volume) {
-      const v = Math.max(0, Math.min(100, Math.round(Number(volume) || 0)));
+    setVolume(value) {
+      const v = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
       call('setVolume', v);
     },
-    play() { call('playVideo'); },
+    setPlaybackQuality(next) {
+      currentQuality = next;
+      applyQuality();
+    },
     destroy() {
       if (destroyed) return;
       destroyed = true;
-      ready = false;
-      try {
-        if (player && typeof player.destroy === 'function') player.destroy();
-      } catch { /* ignore */ }
+      const p = player;
       player = null;
-      if (div.parentNode) div.parentNode.removeChild(div);
+      ready = false;
+      if (p && typeof p.destroy === 'function') {
+        try { p.destroy(); } catch {}
+      } else {
+        try { div.remove(); } catch {}
+      }
     },
   };
 }

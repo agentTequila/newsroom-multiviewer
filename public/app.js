@@ -208,7 +208,7 @@ function buildTiles() {
     const wakeOverlay = () => {
       overlayEl.classList.remove('is-idle');
       if (overlayIdleTimer) clearTimeout(overlayIdleTimer);
-      overlayIdleTimer = setTimeout(() => { overlayEl.classList.add('is-idle'); }, 2500);
+      overlayIdleTimer = setTimeout(() => { overlayEl.classList.add('is-idle'); }, 3000);
     };
     root.addEventListener('pointermove', wakeOverlay);
     root.addEventListener('pointerdown', wakeOverlay);
@@ -226,6 +226,7 @@ function buildTiles() {
       tileEl: root, playerHostEl, coverEl, statusEl, detailEl, flashEl,
       resolveSource: async (snapshot, { force }) => apiLive(snapshot.source, { force }),
       getAutoUpdate: () => store.autoUpdate,
+      getQuality: () => store.quality || 'auto',
     });
     tiles.push({ root, playerHostEl, coverEl, statusEl, detailEl, flashEl, nameEl, listenBtn, resyncBtn, focusBtn, expandBtn, removeBtn, volumeWrap, volumeInput, overlayEl, ctrl });
   }
@@ -302,6 +303,8 @@ function renderHeader() {
   auto.textContent = `Auto-update: ${store.autoUpdate ? 'On' : 'Off'}`;
   auto.setAttribute('aria-pressed', store.autoUpdate ? 'true' : 'false');
   auto.classList.toggle('is-on', store.autoUpdate);
+  const qSel = byId('quality-select');
+  if (qSel) qSel.value = store.quality || 'auto';
   byId('sidebar-toggle-btn').setAttribute('aria-expanded', store.ui.collapsed ? 'false' : 'true');
   const fs = !!document.fullscreenElement;
   const fsBtn = byId('fullscreen-btn');
@@ -710,14 +713,18 @@ async function handlePresetClick(presetId) {
 
 function resyncSlot(slot) {
   if (!Number.isInteger(slot) || slot < 0 || slot >= visibleSlotCount()) return;
-  if (!store.current.slots[slot]) return;
+  const snap = store.current.slots[slot];
+  if (!snap) return;
   tiles[slot].ctrl.resync();
+  showToast(snap.name ? `Resyncing ${snap.name}…` : 'Resyncing channel…');
 }
 
 function resyncAllVisible() {
+  let count = 0;
   for (let i = 0; i < visibleSlotCount(); i++) {
-    if (store.current.slots[i]) tiles[i].ctrl.resync();
+    if (store.current.slots[i]) { tiles[i].ctrl.resync(); count++; }
   }
+  if (count) showToast(count === 1 ? 'Resyncing 1 channel…' : `Resyncing ${count} channels…`);
 }
 
 function handleTileAction(slot, action) {
@@ -1173,6 +1180,12 @@ function toggleAutoUpdate() {
   dispatch({ type: 'toggleAutoUpdate' });
 }
 
+function setQuality(value) {
+  const quality = value === '1080p' || value === '720p' ? value : 'auto';
+  dispatch({ type: 'setQuality', quality });
+  for (const t of tiles) t.ctrl.setQuality(quality);
+}
+
 function toggleSidebar() {
   dispatch({ type: 'toggleCollapsed' });
 }
@@ -1322,6 +1335,8 @@ function initEvents() {
     if (!(e.target instanceof Element) || !e.target.closest('.layout-wrap')) closePopover();
   });
   byId('auto-update-btn').addEventListener('click', toggleAutoUpdate);
+  const qSel = byId('quality-select');
+  if (qSel) qSel.addEventListener('change', (e) => setQuality(e.target.value));
   byId('resync-all-btn').addEventListener('click', resyncAllVisible);
   byId('fullscreen-btn').addEventListener('click', toggleFullscreen);
   byId('sidebar-toggle-btn').addEventListener('click', toggleSidebar);
@@ -1647,6 +1662,12 @@ function boot() {
 
   loadCatalog();
   loadGeo();
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
 }
 
 if (document.readyState === 'loading') {
