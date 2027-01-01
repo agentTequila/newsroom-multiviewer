@@ -84,6 +84,7 @@ let storageWarned = false;
 let tiles = [];
 let tileStates = Array.from({ length: 16 }, () => ({ visible: false, key: null }));
 let statusChecker = null;
+let autoDefaultPending = false;
 const defaultDescriptions = new Map();
 
 const layoutDef = () => getLayout(store.current.layout);
@@ -1631,7 +1632,7 @@ function boot() {
     // loadInitial never throws by contract, but guard anyway.
     store = {
       version: 2,
-      current: { layout: 'focus-4', slots: Array(16).fill(null), selected: 0, expanded: null, unmuted: null },
+      current: { layout: 'focus-6', slots: Array(16).fill(null), selected: 0, expanded: null, unmuted: null },
       walls: [],
       custom: [],
       favorites: [],

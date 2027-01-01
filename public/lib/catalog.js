@@ -298,7 +298,7 @@ function runChecks({ candidates, checkLive, concurrency, cap, target, onResult }
   });
 }
 
-async function runCategory({ category, channels, checkLive, concurrency, cap, target, onResult }) {
+async function runCategory({ category, channels, checkLive, concurrency, cap, target, onResult, layout = 'focus-4', slotCount = FOCUS_SLOTS, focusChannelId = null }) {
   const candidates = sortByRank(
     (Array.isArray(channels) ? channels : []).filter(
       (c) => c && Array.isArray(c.categories) && c.categories.includes(category),
@@ -316,7 +316,7 @@ async function runCategory({ category, channels, checkLive, concurrency, cap, ta
   const liveChannels = acceptedLive.slice().sort((a, b) => a.index - b.index).map((x) => x.channel);
   const fillerChannels = nonLive.slice().sort((a, b) => a.index - b.index).map((x) => x.channel);
   const liveCount = liveChannels.length;
-  const wall = buildFocusWall(liveChannels, fillerChannels);
+  const wall = buildFocusWall(liveChannels, fillerChannels, { slotCount, layout, focusChannelId });
   return { wall, liveCount, checkedCount, category };
 }
 
@@ -344,6 +344,9 @@ export async function buildPreset({
   cap = 16,
   target = 4,
   onResult,
+  layout = 'focus-4',
+  slotCount = FOCUS_SLOTS,
+  focusChannelId = null,
 } = {}) {
   const list = Array.isArray(channels) ? channels : [];
   const name = typeof preset === 'string' && PRESET_CATEGORY[preset] ? preset : 'world';
@@ -369,7 +372,7 @@ export async function buildPreset({
 
     if (localCandidates.length === 0) {
       // Country not covered: show World News instead.
-      const world = await runCategory({ category: 'world', channels: list, checkLive, concurrency, cap, target, onResult });
+      const world = await runCategory({ category: 'world', channels: list, checkLive, concurrency, cap, target, onResult, layout, slotCount, focusChannelId });
       const label = countryLabel || home;
       let notice = `No local channels for ${label} yet — showing World News instead.`;
       if (world.liveCount === 0) notice += ` ${zeroLiveNotice('world')}`;
@@ -385,7 +388,7 @@ export async function buildPreset({
       };
     }
 
-    const local = await runCategory({ category: 'news', channels: localCandidates, checkLive, concurrency, cap, target, onResult });
+    const local = await runCategory({ category: 'news', channels: localCandidates, checkLive, concurrency, cap, target, onResult, layout, slotCount, focusChannelId });
     if (local.liveCount > 0) {
       return {
         wall: local.wall,
@@ -400,7 +403,7 @@ export async function buildPreset({
     }
 
     // Covered but nothing live: fall back to World News.
-    const world = await runCategory({ category: 'world', channels: list, checkLive, concurrency, cap, target, onResult });
+    const world = await runCategory({ category: 'world', channels: list, checkLive, concurrency, cap, target, onResult, layout, slotCount, focusChannelId });
     let notice = 'No local channels are live right now — showing World News instead.';
     if (world.liveCount === 0) notice += ` ${zeroLiveNotice('world')}`;
     return {
@@ -416,7 +419,7 @@ export async function buildPreset({
   }
 
   const category = PRESET_CATEGORY[name];
-  const built = await runCategory({ category, channels: list, checkLive, concurrency, cap, target, onResult });
+  const built = await runCategory({ category, channels: list, checkLive, concurrency, cap, target, onResult, layout, slotCount, focusChannelId });
   if (built.liveCount > 0) {
     return {
       wall: built.wall,
