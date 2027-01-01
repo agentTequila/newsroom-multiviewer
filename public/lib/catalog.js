@@ -201,13 +201,20 @@ function snapshotOf(channel) {
   };
 }
 
-function buildFocusWall(liveEntries, fillerEntries) {
+function buildFocusWall(liveEntries, fillerEntries, { slotCount = FOCUS_SLOTS, layout = 'focus-4', focusChannelId = null } = {}) {
   const slots = new Array(MAX_SLOTS).fill(null);
-  const chosen = liveEntries.slice(0, FOCUS_SLOTS);
-  const fillers = fillerEntries.slice(0, Math.max(0, FOCUS_SLOTS - chosen.length));
-  for (let i = 0; i < chosen.length; i++) slots[i] = snapshotOf(chosen[i]);
-  for (let i = 0; i < fillers.length; i++) slots[chosen.length + i] = snapshotOf(fillers[i]);
-  return { layout: 'focus-4', slots, selected: 0, expanded: null, unmuted: null };
+  const chosen = liveEntries.slice(0, slotCount);
+  const fillers = fillerEntries.slice(0, Math.max(0, slotCount - chosen.length));
+  const ordered = [...chosen, ...fillers];
+  if (focusChannelId) {
+    const idx = ordered.findIndex((ch) => ch && ch.id === focusChannelId);
+    if (idx > 0) {
+      const [picked] = ordered.splice(idx, 1);
+      ordered.unshift(picked);
+    }
+  }
+  for (let i = 0; i < ordered.length && i < slotCount; i++) slots[i] = snapshotOf(ordered[i]);
+  return { layout, slots, selected: 0, expanded: null, unmuted: null };
 }
 
 function normalizeResult(raw) {
@@ -299,12 +306,19 @@ function runChecks({ candidates, checkLive, concurrency, cap, target, onResult }
 }
 
 async function runCategory({ category, channels, checkLive, concurrency, cap, target, onResult, layout = 'focus-4', slotCount = FOCUS_SLOTS, focusChannelId = null }) {
-  const candidates = sortByRank(
+  let candidates = sortByRank(
     (Array.isArray(channels) ? channels : []).filter(
       (c) => c && Array.isArray(c.categories) && c.categories.includes(category),
     ),
     category,
   );
+  if (focusChannelId) {
+    const i = candidates.findIndex((c) => c && c.id === focusChannelId);
+    if (i > 0) {
+      const [picked] = candidates.splice(i, 1);
+      candidates.unshift(picked);
+    }
+  }
   const { acceptedLive, nonLive, checkedCount } = await runChecks({
     candidates,
     checkLive,
