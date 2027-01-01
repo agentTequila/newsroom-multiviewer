@@ -138,6 +138,14 @@
           </div>
         </div>
         <button id="auto-update-btn" class="btn header-btn toggle" type="button" aria-pressed="true" title="Auto-update live streams (U)">Auto-update: On</button>
+        <label class="quality-control" title="Video quality for all tiles (YouTube may adjust based on bandwidth)">
+          <span class="quality-label">Quality</span>
+          <select id="quality-select" class="btn header-btn quality-select" aria-label="Video quality for all tiles">
+            <option value="auto">Auto</option>
+            <option value="1080p">1080p</option>
+            <option value="720p">720p</option>
+          </select>
+        </label>
         <button id="resync-all-btn" class="btn header-btn" type="button" title="Resync all visible tiles (Shift+R)">Resync all</button>
         <button id="fullscreen-btn" class="btn header-btn icon-btn" type="button" aria-label="Enter fullscreen" title="Fullscreen">⛶</button>
       </div>
