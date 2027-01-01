@@ -1,5 +1,6 @@
 // Thin wrapper around the YouTube IFrame Player API.
 // One module-level promise loads the API script; createPlayer makes one player.
+// The player is only ever driven by code: no YouTube controls or keyboard access.
 
 let apiPromise = null;
 
@@ -41,15 +42,20 @@ export function createPlayer(hostEl, { videoId, onReady, onError, onStateChange 
 
   let destroyed = false;
   let player = null;
+  let ready = false;
 
+  // The wrapper is returned immediately; the player is created once the
+  // IFrame API script has loaded. Calls made before then are ignored, and
+  // `onReady` fires after tiles.js has applied the desired audio state.
   const events = {
-    onReady: (e) => {
+    onReady: () => {
       if (destroyed) return;
+      ready = true;
       try {
         player.mute();
         player.playVideo();
       } catch { /* player may already be gone */ }
-      if (typeof onReady === 'function') onReady(e);
+      if (typeof onReady === 'function') onReady();
     },
     onError: (e) => {
       if (destroyed) return;
@@ -61,37 +67,52 @@ export function createPlayer(hostEl, { videoId, onReady, onError, onStateChange 
     },
   };
 
-  player = new window.YT.Player(div, {
-    videoId,
-    playerVars: {
-      autoplay: 1,
-      mute: 1,
-      controls: 0,
-      rel: 0,
-      playsinline: 1,
-      iv_load_policy: 3,
-      fs: 0,
-      disablekb: 1,
-      origin: window.location.origin,
+  loadYouTubeApi().then(
+    (YT) => {
+      if (destroyed) return;
+      try {
+        player = new YT.Player(div, {
+          videoId,
+          playerVars: {
+            autoplay: 1,
+            mute: 1,
+            controls: 0,
+            rel: 0,
+            modestbranding: 1,
+            playsinline: 1,
+            iv_load_policy: 3,
+            fs: 0,
+            disablekb: 1,
+            origin: window.location.origin,
+          },
+          events,
+        });
+      } catch {
+        if (typeof onError === 'function') onError(2);
+      }
     },
-    events,
-  });
+    () => {
+      if (!destroyed && typeof onError === 'function') onError(2);
+    },
+  );
+
+  const call = (name, ...args) => {
+    if (destroyed || !ready || !player || typeof player[name] !== 'function') return;
+    try { player[name](...args); } catch { /* player may already be gone */ }
+  };
 
   return {
-    mute() {
-      try {
-        if (player && typeof player.mute === 'function') player.mute();
-      } catch { /* ignore */ }
+    mute() { call('mute'); },
+    unmute() { call('unMute'); },
+    setVolume(volume) {
+      const v = Math.max(0, Math.min(100, Math.round(Number(volume) || 0)));
+      call('setVolume', v);
     },
-    unmute() {
-      try {
-        if (player && typeof player.unMute === 'function') player.unMute();
-        if (player && typeof player.setVolume === 'function') player.setVolume(100);
-      } catch { /* ignore */ }
-    },
+    play() { call('playVideo'); },
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      ready = false;
       try {
         if (player && typeof player.destroy === 'function') player.destroy();
       } catch { /* ignore */ }

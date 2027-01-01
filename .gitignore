@@ -1,5 +1,5 @@
 node_modules/
-data/custom-channels.json
-data/*.tmp
+.wrangler/
+.dev.vars
 *.log
 .env

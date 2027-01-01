@@ -1,0 +1,2367 @@
+{
+  "version": 2,
+  "channels": [
+    {
+      "id": "atn-news",
+      "name": "ATN News",
+      "nameBn": "এটিএন নিউজ",
+      "aliases": [
+        "ATN",
+        "এটিএন"
+      ],
+      "country": "BD",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 8
+      },
+      "logo": "https://yt3.googleusercontent.com/Mntwmr7Ord5P5GIKfd5jFM3pwgFEoEPxAz6RkDC2QsAqG4SC7mkY0BGHs_ZwgvzPSkY1v0EH5DE=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UC9Rgo0CrNyd7OWliLekqqGA"
+      }
+    },
+    {
+      "id": "channel-24",
+      "name": "Channel 24",
+      "nameBn": "চ্যানেল ২৪",
+      "aliases": [
+        "Channel24",
+        "Channel 24 Live",
+        "চ্যানেল 24",
+        "চ্যানেল ২৪"
+      ],
+      "country": "BD",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 3
+      },
+      "logo": "https://yt3.googleusercontent.com/8Q8MCd6ypr2Hzbp60VE_stJPl063kQYfeTxdIQkAXRfhdzxByLl0sJYHsk43uTM4W_cOzwcbPQ=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCHLqIOMPk20w-6cFgkA90jw"
+      }
+    },
+    {
+      "id": "channel-i-live",
+      "name": "Channel i Live",
+      "nameBn": "চ্যানেল আই লাইভ",
+      "aliases": [
+        "Channel i",
+        "Channel I",
+        "চ্যানেল আই"
+      ],
+      "country": "BD",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 9
+      },
+      "logo": "https://yt3.googleusercontent.com/iPbss_Es-Y4a_6UoTQyUzF8vZ3_w89rNtC9HUm51Wy7mvlgVcldI6qe2KPb-tiGrSrvJLqPZ=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCA9CI-VL_LzlIROr2_n4iqA"
+      }
+    },
+    {
+      "id": "channel-one-news",
+      "name": "Channel One News",
+      "nameBn": "চ্যানেল ওয়ান নিউজ",
+      "aliases": [
+        "Channel One",
+        "চ্যানেল ওয়ান",
+        "চ্যানেল ১"
+      ],
+      "country": "BD",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 12
+      },
+      "logo": "https://yt3.googleusercontent.com/IyRgumNxkz6o6Z93QOUUiwQBSkTYKOgNiXdxIorynAVA_1XadqUlxR1DtfuhnwVKYxSgarphcQ=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCrbWzP4kllmFMr_uWphAbXg"
+      }
+    },
+    {
+      "id": "dbc-news",
+      "name": "DBC NEWS",
+      "nameBn": "ডিবিসি নিউজ",
+      "aliases": [
+        "DBC",
+        "ডিবিসি",
+        "ডিবিসি নিউজ"
+      ],
+      "country": "BD",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 4
+      },
+      "logo": "https://yt3.googleusercontent.com/ytc/AIdro_mcjICfjqYwOn4eljNmtsZLBpOmW0t0JlzJUhXSslAkBVo=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCUvXoiDEKI8VZJrr58g4VAw"
+      }
+    },
+    {
+      "id": "desh-tv-live",
+      "name": "Desh TV LIVE",
+      "nameBn": "দেশ টিভি লাইভ",
+      "aliases": [
+        "Desh TV",
+        "Desh",
+        "দেশ টিভি",
+        "দেশ"
+      ],
+      "country": "BD",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 14
+      },
+      "logo": "https://yt3.googleusercontent.com/a32EnDDziHsqwaPYrs3Pg85DGf3ff2YU27_j4WOY6hFt5CYq9wSL5M07DQhlI-XD0OTa75qcrg=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCqyt55f3byoK8rjgO0LBe4Q"
+      }
+    },
+    {
+      "id": "ekhon-tv",
+      "name": "EKHON TV",
+      "nameBn": "এখন টিভি",
+      "aliases": [
+        "Ekhon",
+        "এখন টিভি"
+      ],
+      "country": "BD",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 13
+      },
+      "logo": "https://yt3.googleusercontent.com/66cO7vPXs2Xssf6fq2cn90oDsJ3OFMThb57qfRkRMjaSqg3ouTG6m9WQKZFg6GmUS5G8wkPu7ik=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCWVqdPTigfQ-cSNwG7O9MeA"
+      }
+    },
+    {
+      "id": "ekattor-tv",
+      "name": "Ekattor TV",
+      "nameBn": "একাত্তর টিভি",
+      "aliases": [
+        "Ekattor",
+        "71 TV",
+        "একাত্তর",
+        "একাত্তর টিভি"
+      ],
+      "country": "BD",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 6
+      },
+      "logo": "https://yt3.googleusercontent.com/M8Rqad6_uN86mMSvd9KGkE5G2mrVAgvfTV-VCsQb6jhfF5hEbcQCEJiInih4wb2fMQ_RG7Ku=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCtqvtAVmad5zywaziN6CbfA"
+      }
+    },
+    {
+      "id": "independent-television",
+      "name": "Independent Television",
+      "nameBn": "ইনডিপেনডেন্ট টেলিভিশন",
+      "aliases": [
+        "Independent TV",
+        "Independent",
+        "ইনডিপেনডেন্ট",
+        "ইনডিপেনডেন্ট টিভি"
+      ],
+      "country": "BD",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 7
+      },
+      "logo": "https://yt3.googleusercontent.com/JO8MicN497ze8WVXcu-wmA2WAMqhO8UIQhslV3VhiRu1kaQU3r9nOB4IVkmUt0ALC23DVSSp=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCATUkaOHwO9EP_W87zCiPbA"
+      }
+    },
+    {
+      "id": "jamuna-tv",
+      "name": "Jamuna TV",
+      "nameBn": "যমুনা টিভি",
+      "aliases": [
+        "Jamuna",
+        "যমুনা",
+        "যমুনা টিভি",
+        "Jamuna TV Live"
+      ],
+      "country": "BD",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 2
+      },
+      "logo": "https://yt3.googleusercontent.com/54prTx28YpPxSpk_PfJGuOfQgcZbNdvbfk0adGePrAvINO4Mo9_bw3j-J4seXn6hNGuMr1ck=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCN6sm8iHiPd0cnoUardDAnw"
+      }
+    },
+    {
+      "id": "news24-live",
+      "name": "NEWS24 LIVE",
+      "nameBn": "নিউজ ২৪ লাইভ",
+      "aliases": [
+        "News24",
+        "News 24",
+        "নিউজ ২৪",
+        "নিউজ24"
+      ],
+      "country": "BD",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 11
+      },
+      "logo": "https://yt3.googleusercontent.com/bn7BHmnbqkIJMoQWzUk3K5Wzzt_mVgVdjQ5XV8PWdQS18_w4ZVZOSFwe_ZIKaO3KitQPVuQczA=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCb2O5Uo4a26CdTE7_2QA-jA"
+      }
+    },
+    {
+      "id": "ntv-live",
+      "name": "NTV Live",
+      "nameBn": "এনটিভি লাইভ",
+      "aliases": [
+        "NTV",
+        "NTV Bangladesh",
+        "এনটিভি",
+        "এনটিভি লাইভ"
+      ],
+      "country": "BD",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 5
+      },
+      "logo": "https://yt3.googleusercontent.com/NgVaE3RsOhC9cIV_6kTp0h2ikrHIFG8QPJF5IrRg_nPiQbQeG-dzK5SHLmi_MDEyVNj73aeSHg=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UC0V3IJCnr6ZNjB9t_GLhFFA"
+      }
+    },
+    {
+      "id": "ntv-news",
+      "name": "NTV News",
+      "nameBn": "এনটিভি নিউজ",
+      "aliases": [
+        "NTV News Live",
+        "এনটিভি নিউজ"
+      ],
+      "country": "BD",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 17
+      },
+      "logo": "https://yt3.googleusercontent.com/n0w_a7cVrXgq83ypq7_Bz-VWic65siyBUUlbTz5iM9awakndtez7nDapCyZNiBI3HLd_w8dfCZ0=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCUDQdVsKssximyFwg4IxnOQ"
+      }
+    },
+    {
+      "id": "rtv-live",
+      "name": "Rtv Live",
+      "nameBn": "আরটিভি লাইভ",
+      "aliases": [
+        "RTV",
+        "Rtv",
+        "আরটিভি"
+      ],
+      "country": "BD",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 10
+      },
+      "logo": "https://yt3.googleusercontent.com/ytc/AIdro_lOGHtTcbgIK4NBEttKpT_zf4_LPTlmSPwt1mCAoGrozQ=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCR0hSGudjeZfnGL3uodU9Sw"
+      }
+    },
+    {
+      "id": "shomoyer-alo",
+      "name": "Shomoyer Alo",
+      "nameBn": "সময়ের আলো",
+      "aliases": [
+        "Somoyer Alo",
+        "Shomoyer Alo",
+        "সময়ের আলো"
+      ],
+      "country": "BD",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 15
+      },
+      "logo": "https://yt3.googleusercontent.com/kh_ElExzUhphpuhqA8hPy1FypePaJbfFto8YqJPEJNZi40WtfdsUNtf82sXDn3tlp4bXJ0BLr3M=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCQ3v4nNWdPOnFe691ZCon9A"
+      }
+    },
+    {
+      "id": "somoy-tv",
+      "name": "Somoy TV",
+      "nameBn": "সময় টিভি",
+      "aliases": [
+        "Somoy",
+        "Shomoy",
+        "Shomoy TV",
+        "সময়",
+        "সময় টিভি"
+      ],
+      "country": "BD",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 1
+      },
+      "logo": "https://yt3.googleusercontent.com/WhmSSYahzYXar0VPO-ptwyDDQhlNGxYGpJuYEj59_XEJ7BzyJrEBQ-tXDVHu7RAsmnNgPAVCTg=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCxHoBXkY88Tb8z1Ssj6CWsQ"
+      }
+    },
+    {
+      "id": "star-news",
+      "name": "Star News",
+      "nameBn": "স্টার নিউজ",
+      "aliases": [
+        "Star",
+        "স্টার নিউজ",
+        "স্টার"
+      ],
+      "country": "BD",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 16
+      },
+      "logo": "https://yt3.googleusercontent.com/yFoFpW9JZXbCkMbrc7fc0NJP_1ZqM-aUgIbikDNW_jxudVKod0hU4sdXDjgJR4Y1N7Vz1BiXDPg=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UC2HXZuHFLddZib4gDl1m6cA"
+      }
+    },
+    {
+      "id": "aaj-tak",
+      "name": "Aaj Tak",
+      "nameBn": "আজ তক",
+      "aliases": [
+        "AajTak"
+      ],
+      "country": "IN",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 19
+      },
+      "logo": "https://yt3.googleusercontent.com/e8YzAY8Y5P2a068WGiccAx5gJVZjHtVDnJdKoEkp6vMNSy_LzV8kN7Bn8gRIdOf57y8puxwqOpM=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCt4t-jeY85JegMlZ-E5UWtA"
+      }
+    },
+    {
+      "id": "abc-news",
+      "name": "ABC News",
+      "nameBn": "এবিসি নিউজ",
+      "aliases": [
+        "ABC",
+        "ABCNews",
+        "ABC News Live"
+      ],
+      "country": "US",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 69
+      },
+      "logo": "https://yt3.googleusercontent.com/GJ8V0NX6NddGh9bf4zED4tsjPjjBK2hdp5FWHMy09pV7sdSkkE3yEhCRSch4waEb9ZavyUrWfw=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCBi2mrWuNuyYy4gbM6fU18Q"
+      }
+    },
+    {
+      "id": "abp-ananda",
+      "name": "ABP Ananda",
+      "nameBn": "এবিপি আনন্দ",
+      "aliases": [
+        "ABP Ananda Bangla"
+      ],
+      "country": "IN",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 30
+      },
+      "logo": "https://yt3.googleusercontent.com/ytc/AIdro_kLTXHZwzmSJJh3W6bm_134dfLEh_vjEpjL8QE8Yn4l6cs=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCv3rFzn-GHGtqzXiaq3sWNg"
+      }
+    },
+    {
+      "id": "abp-news",
+      "name": "ABP News",
+      "nameBn": "এবিপি নিউজ",
+      "aliases": [
+        "ABP News Hindi"
+      ],
+      "country": "IN",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 20
+      },
+      "logo": "https://yt3.googleusercontent.com/cs6p1LSNJDQLhs9abvm8Sc_NT_SG5_6mHQo9ML2CtyIwOcHSDB48W4Apqjrg-LWMXRCXkv4Ai0U=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCRWFSbif-RFENbBrSiez1DA"
+      }
+    },
+    {
+      "id": "africanews",
+      "name": "Africanews",
+      "nameBn": "আফ্রিকানিউজ",
+      "aliases": [
+        "Africa News"
+      ],
+      "country": "CG",
+      "categories": [
+        "news",
+        "world"
+      ],
+      "ranks": {
+        "news": 60,
+        "world": 15
+      },
+      "logo": "https://yt3.googleusercontent.com/supFnsx-hsuLdP_Dvj4uJoT_LpvM5_9ctZRwZ_IdiI5GbVjI1BjXhEToXMuxRCmPKXmh44iQnA=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UC1_E8NeF5QHY2dtdLRBCCLA"
+      }
+    },
+    {
+      "id": "al-arabiya",
+      "name": "Al Arabiya",
+      "nameBn": "আল আরাবিয়া",
+      "aliases": [
+        "AlArabiya",
+        "Al Arabiya News",
+        "العربية"
+      ],
+      "country": "AE",
+      "categories": [
+        "news",
+        "world"
+      ],
+      "ranks": {
+        "news": 61,
+        "world": 16
+      },
+      "logo": "https://yt3.googleusercontent.com/GoZXY6BOD_V0vV3ok3fAzIbNMx3og4z2Jd2Up0BnocvBn35rMB4NG3vMOdzOpQ4-HFBUfDQ-JQ=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCahpxixMCwoANAftn6IxkTg"
+      }
+    },
+    {
+      "id": "al-jazeera-arabic",
+      "name": "Al Jazeera Arabic",
+      "nameBn": "আল জাজিরা আরবি",
+      "aliases": [
+        "Al Jazeera",
+        "الجزيرة"
+      ],
+      "country": "QA",
+      "categories": [
+        "news",
+        "world"
+      ],
+      "ranks": {
+        "news": 58,
+        "world": 13
+      },
+      "logo": "https://yt3.googleusercontent.com/76leFi_fmRjs0-azxyhbTCBryfo_WfYg7nlItMPBGM9ZTOUxWCli0F3_y4QYR24ec_KfcO_V7aw=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCfiwzLy-8yKzIbsmZTzxDgw"
+      }
+    },
+    {
+      "id": "al-jazeera-english",
+      "name": "Al Jazeera English",
+      "nameBn": "আল জাজিরা ইংরেজি",
+      "aliases": [
+        "AJE",
+        "Al Jazeera"
+      ],
+      "country": "QA",
+      "categories": [
+        "news",
+        "world"
+      ],
+      "ranks": {
+        "news": 48,
+        "world": 1
+      },
+      "logo": "https://yt3.googleusercontent.com/XsTga3Nsfc1E6ZgC6HfHfzTG_3zhuZleOnsKxSK2aILMjwkkIm-0vdALFaU-yt0Lw07iLtbSifk=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCNye-wNBqNL5ZzHSJj3l8Bg"
+      }
+    },
+    {
+      "id": "ary-news",
+      "name": "ARY News",
+      "nameBn": "এআরওয়াই নিউজ",
+      "aliases": [
+        "ARY",
+        "ARYNews"
+      ],
+      "country": "PK",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 39
+      },
+      "logo": "https://yt3.googleusercontent.com/aFll6hZv30m0y0jJbjNYLlyuzYtOPQ7ctxXD7XW2ND8tmEhV8yHrHo8PSFcmb5LlrazeRJLd1A=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCMmpLL2ucRHAXbNHiCPyIyg"
+      }
+    },
+    {
+      "id": "bbc-news",
+      "name": "BBC News",
+      "nameBn": "বিবিসি নিউজ",
+      "aliases": [
+        "BBC"
+      ],
+      "country": "GB",
+      "categories": [
+        "news",
+        "world"
+      ],
+      "ranks": {
+        "news": 49,
+        "world": 2
+      },
+      "logo": "https://yt3.googleusercontent.com/v4JamQ9B-PUiJHjmZQs9UwTaoLQW8vijJMMpV5QvA2wHQ6iwWM8Q1s6O4jgTl0dtDigVWAi7SA=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UC16niRr50-MSBwiO3YDb3RA"
+      }
+    },
+    {
+      "id": "bloomberg-television",
+      "name": "Bloomberg Television",
+      "nameBn": "ব্লুমবার্গ টেলিভিশন",
+      "aliases": [
+        "Bloomberg",
+        "Bloomberg TV"
+      ],
+      "country": "US",
+      "categories": [
+        "business"
+      ],
+      "ranks": {
+        "business": 1
+      },
+      "logo": "https://yt3.googleusercontent.com/4-w44catDebzaDSUWgereql0G5_z5o7VpJXuIYL_eZ3H1vXy0lTmrole9V500jTUXCnQPZ5CuKQ=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCIALMKvObZNtJ6AmdCLP7Lg"
+      }
+    },
+    {
+      "id": "cgtn",
+      "name": "CGTN",
+      "nameBn": "সিজিটিএন",
+      "aliases": [
+        "China Global Television Network"
+      ],
+      "country": "CN",
+      "categories": [
+        "news",
+        "world"
+      ],
+      "ranks": {
+        "news": 56,
+        "world": 11
+      },
+      "logo": "https://yt3.googleusercontent.com/ZswtbrleL4K7ameGvmiWb-FTsBCPpWf9Awwt6rUTQtbKe-sf1MbdvxtCGAqcdp7rksGs0oi1=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCgrNz-aDmcr2uuto8_DL2jg"
+      }
+    },
+    {
+      "id": "cna",
+      "name": "CNA",
+      "nameBn": "সিএনএ",
+      "aliases": [
+        "Channel NewsAsia",
+        "Channel News Asia"
+      ],
+      "country": "SG",
+      "categories": [
+        "news",
+        "world"
+      ],
+      "ranks": {
+        "news": 54,
+        "world": 9
+      },
+      "logo": "https://yt3.googleusercontent.com/-rE0W1GTFDHNy9pd2pkbItVQM6Jcp_hWwD4pUURoArQ2TvZ1TFernWqXFGJXKIYTN5IQtnxkUA=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg"
+      }
+    },
+    {
+      "id": "cnbc",
+      "name": "CNBC",
+      "nameBn": "সিএনবিসি",
+      "aliases": [
+        "CNBC US"
+      ],
+      "country": "US",
+      "categories": [
+        "business"
+      ],
+      "ranks": {
+        "business": 2
+      },
+      "logo": "https://yt3.googleusercontent.com/sS9OtcPLL1vQNfGnRudALfNzfpHVy7qwRRKTYF4HEfyICGTfXfHsfP2hhIPgKK0iBxW7p1lH1g=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCvJJ_dzjViJCoLf5uKUTwoA"
+      }
+    },
+    {
+      "id": "cnbc-tv18",
+      "name": "CNBC-TV18",
+      "nameBn": "সিএনবিসি-টিভি১৮",
+      "aliases": [
+        "CNBC TV18",
+        "CNBC-TV 18"
+      ],
+      "country": "IN",
+      "categories": [
+        "business"
+      ],
+      "ranks": {
+        "business": 5
+      },
+      "logo": "https://yt3.googleusercontent.com/Lx0d55mPtYcBtRL9EkvtT2HOAZLLpk2-FrRmyajJuf4NVwWH5Qm5pw0GcPGCqGAfwOKWZBgJ9A=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCmRbHAgG2k2vDUvb3xsEunQ"
+      }
+    },
+    {
+      "id": "cnn",
+      "name": "CNN",
+      "nameBn": "সিএনএন",
+      "aliases": [
+        "Cable News Network"
+      ],
+      "country": "US",
+      "categories": [
+        "news",
+        "world"
+      ],
+      "ranks": {
+        "news": 53,
+        "world": 6
+      },
+      "logo": "https://yt3.googleusercontent.com/wSqAf5WdxsGsl7ZMtlyfz3qKULo_URoFjmKky0gLThm_Jtu2wsVHMu-XzGZPAb-z8zeMBYUUMYA=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCupvZG-5ko_eiXAupbDfxWw"
+      }
+    },
+    {
+      "id": "cnn-news18",
+      "name": "CNN-News18",
+      "nameBn": "সিএনএন-নিউজ১৮",
+      "aliases": [
+        "CNN News18"
+      ],
+      "country": "IN",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 23
+      },
+      "logo": "https://yt3.googleusercontent.com/SHQE0Y5rb996mAAUmkQZbJdSWj_rcce07GwKk4LTYkf9PKABaWtCEc_a6SjzZPqOgM8pP4kByXE=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCef1-8eOpJgud7szVPlZQAQ"
+      }
+    },
+    {
+      "id": "dd-india",
+      "name": "DD India",
+      "nameBn": "ডিডি ইন্ডিয়া",
+      "aliases": [
+        "DD India"
+      ],
+      "country": "IN",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 37
+      },
+      "logo": "https://yt3.googleusercontent.com/4P1ivBexovhw7shJQPtzDWWsnRdSqUUyds7mCnZ4x573G-b4gk9DRNAZ1UYSTa-fx2NcKdck0CQ=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCGDQNvybfDDeGTf4GtigXaw"
+      }
+    },
+    {
+      "id": "dd-news",
+      "name": "DD News",
+      "nameBn": "ডিডি নিউজ",
+      "aliases": [
+        "DDNews",
+        "Doordarshan News"
+      ],
+      "country": "IN",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 36
+      },
+      "logo": "https://yt3.googleusercontent.com/boJiw31wL-Q7F24kbNug_a7Jr433SUKG32Qg6Saq9b48bCDj5Zlj2wo9cRx3oZ0vCr3L7A_rgw=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCKwucPzHZ7zCUIf7If-Wo1g"
+      }
+    },
+    {
+      "id": "dw-arabic",
+      "name": "DW Arabic",
+      "nameBn": "ডিডাব্লিউ আরবি",
+      "aliases": [
+        "DW عربية"
+      ],
+      "country": "DE",
+      "categories": [
+        "news",
+        "world"
+      ],
+      "ranks": {
+        "news": 66,
+        "world": 21
+      },
+      "logo": "https://yt3.googleusercontent.com/1diREnd5d5mj0zM8AmZYfuccwIppbzSBz0ERjzRl9kydXSPKREif3GyigSpYq2P_d8GH0RMKj5I=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UC30ditU5JI16o5NbFsHde_Q"
+      }
+    },
+    {
+      "id": "dw-news",
+      "name": "DW News",
+      "nameBn": "ডিডাব্লিউ নিউজ",
+      "aliases": [
+        "DW",
+        "Deutsche Welle"
+      ],
+      "country": "DE",
+      "categories": [
+        "news",
+        "world"
+      ],
+      "ranks": {
+        "news": 50,
+        "world": 3
+      },
+      "logo": "https://yt3.googleusercontent.com/NSOdTQTWlqMy8O_j32dx-ftfTCHMOt04Hm7KZ4pfAK6-eQzQSZMWvvss90kG8KQfJ7iNP3phyA=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCknLrEdhRCp1aegoMqRaCZg"
+      }
+    },
+    {
+      "id": "et-now",
+      "name": "ET Now",
+      "nameBn": "ইটি নাউ",
+      "aliases": [
+        "ETNow",
+        "Economic Times Now"
+      ],
+      "country": "IN",
+      "categories": [
+        "business"
+      ],
+      "ranks": {
+        "business": 6
+      },
+      "logo": "https://yt3.googleusercontent.com/uNszhFa92_t23EHKYhPxytuNokzFeRq9iilXrMYuQZIyJXTRRTcOlvHFs4tDfQbih-OBhK6OZQ=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCI_mwTKUhicNzFrhm33MzBQ"
+      }
+    },
+    {
+      "id": "euronews",
+      "name": "Euronews",
+      "nameBn": "ইউরোনিউজ",
+      "aliases": [
+        "Euro News"
+      ],
+      "country": "FR",
+      "categories": [
+        "news",
+        "world"
+      ],
+      "ranks": {
+        "news": 57,
+        "world": 12
+      },
+      "logo": "https://yt3.googleusercontent.com/8MyE7rxMBfLZOpYkJVJFm1C8I9jxbceBbOJS9OhrepZMVGxGV-OEJU-UdLOew_qR_l-knETWeu4=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCSrZ3UV4jOidv8ppoVuvW9Q"
+      }
+    },
+    {
+      "id": "firstpost",
+      "name": "Firstpost",
+      "nameBn": "ফার্স্টপোস্ট",
+      "aliases": [
+        "First Post",
+        "Firstpost"
+      ],
+      "country": "IN",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 38
+      },
+      "logo": "https://yt3.googleusercontent.com/xq1lZeHKTfCkr-6yw8OvRqOhZKM651oTJEJZiMD-5ObuT8eR29wktPwLZW6R2ZAFHOvba-W6=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCz8QaiQxApLq8sLNcszYyJw"
+      }
+    },
+    {
+      "id": "fox-news",
+      "name": "Fox News",
+      "nameBn": "ফক্স নিউজ",
+      "aliases": [
+        "Fox News Channel",
+        "FoxNews"
+      ],
+      "country": "US",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 71
+      },
+      "logo": "https://yt3.googleusercontent.com/G3gLy3HBgiZ21mEt1uzR0VPA6VXpsgJReuD7Z91nHwcgyFVu_QpHNpxuULN1D0YEQBwD0F1HwQ=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCXIJgqnII2ZOINSWNOGFThA"
+      }
+    },
+    {
+      "id": "france-24-arabic",
+      "name": "France 24 Arabic",
+      "nameBn": "ফ্রান্স ২৪ আরবি",
+      "aliases": [
+        "France 24 Arabic",
+        "فرانس 24"
+      ],
+      "country": "FR",
+      "categories": [
+        "news",
+        "world"
+      ],
+      "ranks": {
+        "news": 65,
+        "world": 20
+      },
+      "logo": "https://yt3.googleusercontent.com/ttCZI4HzbwlKBLe-hgRNy8N3QyymY4FOqb3Todsh0ic8Ms-8SbZ9cN0IQZhTEiINQMQtIXef=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCdTyuXgmJkG_O8_75eqej-w"
+      }
+    },
+    {
+      "id": "france-24-english",
+      "name": "France 24 English",
+      "nameBn": "ফ্রান্স ২৪ ইংরেজি",
+      "aliases": [
+        "F24 English",
+        "FRANCE 24 English"
+      ],
+      "country": "FR",
+      "categories": [
+        "news",
+        "world"
+      ],
+      "ranks": {
+        "news": 51,
+        "world": 4
+      },
+      "logo": "https://yt3.googleusercontent.com/ytc/AIdro_n_QTJ5-GLGnftQFkb7Kp36W2eBH3H-7ZqTQxzFkkqGrIE=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCQfwfsi5VrQ8yKZ-UWmAEFg"
+      }
+    },
+    {
+      "id": "geo-news",
+      "name": "Geo News",
+      "nameBn": "জিও নিউজ",
+      "aliases": [
+        "Geo",
+        "GeoNews"
+      ],
+      "country": "PK",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 40
+      },
+      "logo": "https://yt3.googleusercontent.com/ba1XSUznVGirkC7dP-iDCf3EcL8uUjDea3-4wxkqdyWGUlCVwLXotwRNdjQBRYg7VQ4dIEI7=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UC_vt34wimdCzdkrzVejwX9g"
+      }
+    },
+    {
+      "id": "india-today",
+      "name": "India Today",
+      "nameBn": "ইন্ডিয়া টুডে",
+      "aliases": [
+        "IndiaToday"
+      ],
+      "country": "IN",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 22
+      },
+      "logo": "https://yt3.googleusercontent.com/zmdnM_PEm9R4tR4FL4n2GdTZ3vxFFMTUuxl4Tkw18Okng69ik68jGaoFJnYqdVYlDgJHVr7G9w=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCYPvAwZP8pZhSMW8qs7cVCw"
+      }
+    },
+    {
+      "id": "india-tv",
+      "name": "India TV",
+      "nameBn": "ইন্ডিয়া টিভি",
+      "aliases": [
+        "IndiaTV"
+      ],
+      "country": "IN",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 28
+      },
+      "logo": "https://yt3.googleusercontent.com/8VL4gMfdN2DAnnsyEHUkwxjzIIAs5DcoTeYRQLvS3ExNPu1Op0YsdhY9664A-FXNGScHRKoe=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCttspZesZIDEwwpVIgoZtWQ"
+      }
+    },
+    {
+      "id": "nbc-news",
+      "name": "NBC News",
+      "nameBn": "এনবিসি নিউজ",
+      "aliases": [
+        "NBC",
+        "NBCNews"
+      ],
+      "country": "US",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 70
+      },
+      "logo": "https://yt3.googleusercontent.com/PJj5jtuEOi5UmkFy4IBonj5WcabNcnJAIJe-jZMd1ArwIuVyQxFH_2zryBHwvfv6mJujwRpWDCM=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCeY0bbntWzzVIaj2z3QigXg"
+      }
+    },
+    {
+      "id": "ndtv",
+      "name": "NDTV",
+      "nameBn": "এনডিটিভি",
+      "aliases": [
+        "NDTV 24x7"
+      ],
+      "country": "IN",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 21
+      },
+      "logo": "https://yt3.googleusercontent.com/mOb3OXPZO0-7LmZ0Y4o_wz2imPJ7aFa_isYXg0awkLyL1ehglmsiQD4rWxwrUrfXLK9jlh35=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCZFMm1mMw0F81Z37aaEzTUA"
+      }
+    },
+    {
+      "id": "ndtv-india",
+      "name": "NDTV India",
+      "nameBn": "এনডিটিভি ইন্ডিয়া",
+      "aliases": [
+        "NDTV India"
+      ],
+      "country": "IN",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 29
+      },
+      "logo": "https://yt3.googleusercontent.com/95hhgeU4bzgeSppmif-8A8jveJThMdHMwpx04an-TGYounr7CaViWIOqL4zbT4F0a_Si2bqH=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UC9CYT9gSNLevX5ey2_6CK0Q"
+      }
+    },
+    {
+      "id": "news18-bangla",
+      "name": "News18 Bangla",
+      "nameBn": "নিউজ১৮ বাংলা",
+      "aliases": [
+        "News18 Bangla"
+      ],
+      "country": "IN",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 33
+      },
+      "logo": "https://yt3.googleusercontent.com/0pVAsTdgTX-iREI9xZUMsYbqjpclujOiC7mocZIvLlWYVmhKRP131kzwVzM-i63lQz2YMMXo=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCbf0XHULBkTfv2hBjaaDw9Q"
+      }
+    },
+    {
+      "id": "news18-india",
+      "name": "News18 India",
+      "nameBn": "নিউজ১৮ ইন্ডিয়া",
+      "aliases": [
+        "News18 India"
+      ],
+      "country": "IN",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 24
+      },
+      "logo": "https://yt3.googleusercontent.com/-9rj5xq11503L40XuWcrzpG5yogC9Jc8novQEqGgY1bzmnN9sGrvFQbnpz6JmwS6N7FqqdV-=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCPP3etACgdUWvizcES1dJ8Q"
+      }
+    },
+    {
+      "id": "nhk-world-japan",
+      "name": "NHK World Japan",
+      "nameBn": "এনএইচকে ওয়ার্ল্ড জাপান",
+      "aliases": [
+        "NHK",
+        "NHK World"
+      ],
+      "country": "JP",
+      "categories": [
+        "news",
+        "world"
+      ],
+      "ranks": {
+        "news": 55,
+        "world": 10
+      },
+      "logo": "https://yt3.googleusercontent.com/ytc/AIdro_m9YDtPWqgZW91_-QTdsVWLbnR0ZQ1BaHX38ZcSRVGnfd0=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCSPEjw8F2nQDtmUKPFNF7_A"
+      }
+    },
+    {
+      "id": "republic-bangla",
+      "name": "Republic Bangla",
+      "nameBn": "রিপাবলিক বাংলা",
+      "aliases": [
+        "Republic Bangla"
+      ],
+      "country": "IN",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 35
+      },
+      "logo": "https://yt3.googleusercontent.com/ytc/AIdro_nvgVv3ZKeS6nLI_ZGZw-pZpt88bQpFPZNbUOADI3Bvz9k=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCajVjEHDoVn_AHsunUZz_EQ"
+      }
+    },
+    {
+      "id": "republic-world",
+      "name": "Republic World",
+      "nameBn": "রিপাবলিক ওয়ার্ল্ড",
+      "aliases": [
+        "Republic TV"
+      ],
+      "country": "IN",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 26
+      },
+      "logo": "https://yt3.googleusercontent.com/FrAieGazV-tntIEPk5M9HbnKOSaWr1UKGBucScJyiHlLNBNQq4H41yWFGCKUDMptraHC0NP7UvA=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCwqusr8YDwM-3mEYTDeJHzw"
+      }
+    },
+    {
+      "id": "sky-news",
+      "name": "Sky News",
+      "nameBn": "স্কাই নিউজ",
+      "aliases": [
+        "Sky",
+        "Sky News UK"
+      ],
+      "country": "GB",
+      "categories": [
+        "news",
+        "world"
+      ],
+      "ranks": {
+        "news": 52,
+        "world": 5
+      },
+      "logo": "https://yt3.googleusercontent.com/dGnkztdrLtXRlzkdqReeL-NES2761xxmNVcJhGKqFpR0vQBoP9XaxnXF95FDpwrjyFr2iJvV8Es=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCoMdktPbSTixAyNGwb-UYkQ"
+      }
+    },
+    {
+      "id": "sky-news-arabia",
+      "name": "Sky News Arabia",
+      "nameBn": "স্কাই নিউজ আরাবিয়া",
+      "aliases": [
+        "SkyNewsArabia",
+        "سكاي نيوز عربية"
+      ],
+      "country": "AE",
+      "categories": [
+        "news",
+        "world"
+      ],
+      "ranks": {
+        "news": 63,
+        "world": 18
+      },
+      "logo": "https://yt3.googleusercontent.com/C_tTYi9T3TlVewh6A5Yon_NOd3XxSjAduqRCqhaUcHkNGt67zyD0Cb6jJePYZTUMw-0VQt9TCA=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCIJXOvggjKtCagMfxvcCzAA"
+      }
+    },
+    {
+      "id": "times-now",
+      "name": "Times Now",
+      "nameBn": "টাইমস নাউ",
+      "aliases": [
+        "TimesNow"
+      ],
+      "country": "IN",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 25
+      },
+      "logo": "https://yt3.googleusercontent.com/tbt86hlboNiJbdDEbSzJAPxcs8f_NGc9PjowG_nv932vS1TM_o1hKpQBQKlhpVDe-wg9NJFWsg=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UC6RJ7-PaXg6TIH2BzZfTV7w"
+      }
+    },
+    {
+      "id": "trt-world",
+      "name": "TRT World",
+      "nameBn": "টিআরটি ওয়ার্ল্ড",
+      "aliases": [
+        "TRT World"
+      ],
+      "country": "TR",
+      "categories": [
+        "news",
+        "world"
+      ],
+      "ranks": {
+        "news": 47,
+        "world": 7
+      },
+      "logo": "https://yt3.googleusercontent.com/luLQWmGFG4iDC1U_2JlzZ1mquci_sUdfZfFl4eWgBkDpW6tvZT0MEA4c4JebJdi9hCo518q1=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UC7fWeaHhqgM4Ry-RMpM2YYw"
+      }
+    },
+    {
+      "id": "tv9-bangla",
+      "name": "TV9 Bangla",
+      "nameBn": "টিভি৯ বাংলা",
+      "aliases": [
+        "TV9 Bangla"
+      ],
+      "country": "IN",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 34
+      },
+      "logo": "https://yt3.googleusercontent.com/d8QNkJ7Jby9hVSTm67-E4nfbI-7CTgP262NPVGfYpoTZaxLw7uAOPxs5dJtARjEFQijsRsuiFQ=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCHCR4UFsGwd_VcDa0-a4haw"
+      }
+    },
+    {
+      "id": "tv9-bharatvarsh",
+      "name": "TV9 Bharatvarsh",
+      "nameBn": "টিভি৯ ভারতবর্ষ",
+      "aliases": [
+        "TV9 Bharatvarsh"
+      ],
+      "country": "IN",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 31
+      },
+      "logo": "https://yt3.googleusercontent.com/F57JVOMEllFYGTb4-JrupgCdIXyET4r5JbWOcDdyDd8K4HUxadP_fgwqRshQj32Ifjso_8gnqVA=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCOutOIcn_oho8pyVN3Ng-Pg"
+      }
+    },
+    {
+      "id": "wion",
+      "name": "WION",
+      "nameBn": "ডব্লিউআইওএন",
+      "aliases": [
+        "WION News"
+      ],
+      "country": "IN",
+      "categories": [
+        "world"
+      ],
+      "ranks": {
+        "world": 8
+      },
+      "logo": "https://yt3.googleusercontent.com/evxeFzRem76hjPRh_S_B5MvjNhl4yKjSrIzmvwFx3nyEWHBOPHA4jTum6Yys3HRR0IvYmWud=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UC_gUM8rL-Lrg6O3adPW9K1g"
+      }
+    },
+    {
+      "id": "zee-24-ghanta",
+      "name": "Zee 24 Ghanta",
+      "nameBn": "জি ২৪ ঘণ্টা",
+      "aliases": [
+        "Zee 24 Ghanta"
+      ],
+      "country": "IN",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 32
+      },
+      "logo": "https://yt3.googleusercontent.com/ou3JhDnH8ChdzRKooH5hGjTRGKpr9dGhi7lv7QW2zgmrnme0HbPKc8qI3yu8ZdI6NZna-CdJFw=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCdF5Q5QVbYstYrTfpgUl0ZA"
+      }
+    },
+    {
+      "id": "zee-business",
+      "name": "Zee Business",
+      "nameBn": "জি বিজনেস",
+      "aliases": [
+        "ZeeBusiness"
+      ],
+      "country": "IN",
+      "categories": [
+        "business"
+      ],
+      "ranks": {
+        "business": 8
+      },
+      "logo": "https://yt3.googleusercontent.com/sxHEe-On1euLaHO6gssZiJXWQpRgjy7duGBWC9qPmDEul_AfSvthGaGOc3uRZEhTUchMBEOJlp0=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCkXopQ3ubd-rnXnStZqCl2w"
+      }
+    },
+    {
+      "id": "zee-news",
+      "name": "Zee News",
+      "nameBn": "জি নিউজ",
+      "aliases": [
+        "ZeeNews"
+      ],
+      "country": "IN",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 27
+      },
+      "logo": "https://yt3.googleusercontent.com/TS6ObzI_MXbssyfyx0flQVm28pImVL4sJd1juAqQEiTpU9TOOV9smTFkqEUHzSy5EyEIUCwXmYI=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCIvaYmXn910QMdemBG3v1pQ"
+      }
+    },
+    {
+      "id": "jamuna-tv-plus",
+      "name": "Jamuna TV Plus",
+      "nameBn": "যমুনা টিভি প্লাস",
+      "aliases": [
+        "Jamuna Plus",
+        "Jamuna TV+",
+        "যমুনা প্লাস",
+        "যমুনা টিভি প্লাস"
+      ],
+      "country": "BD",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 18
+      },
+      "logo": "https://yt3.googleusercontent.com/5Nt4po1KcuS5IwrAUVJQxb5zv8URdMrs9CZ4R_QcIe78rNRAbn8qQ9Mpco1bYQ8E2ghaO9so-hs=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCDj9HHrRUzlsTuPQN0PHxjw"
+      }
+    },
+    {
+      "id": "samaa-tv",
+      "name": "Samaa TV",
+      "aliases": [
+        "Samaa",
+        "SAMAA",
+        "Samaa News"
+      ],
+      "country": "PK",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 41
+      },
+      "logo": "https://yt3.googleusercontent.com/tTXEQKei5Aknpq66juIUMMOGsU9iGNzMcWyeYau6bnxMLxN_i7THGsFS1AtQ09OARSklaMZ6_w=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCJekW1Vj5fCVEGdye_mBN6Q"
+      }
+    },
+    {
+      "id": "dunya-news",
+      "name": "Dunya News",
+      "aliases": [
+        "Dunya",
+        "Dunya News Pakistan"
+      ],
+      "country": "PK",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 42
+      },
+      "logo": "https://yt3.googleusercontent.com/EmB54Qk4In8FzGBiKsAdJgBUiFEA0okL9CsRd6VV7BmBQMEQldJeD6gPiQMlsnTXOfJhBhN9RQ=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCnMBV5Iw4WqKILKue1nP6Hg"
+      }
+    },
+    {
+      "id": "trt-haber",
+      "name": "TRT Haber",
+      "aliases": [
+        "TRTHaber"
+      ],
+      "country": "TR",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 43
+      },
+      "logo": "https://yt3.googleusercontent.com/X-b7tJvjfBMDHCAafwyNV89qJ_FlzlXChymSisVsncnPpgOLLHknR6n1wtm8huk0SJz3KhNRTQ=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCBgTP2LOFVPmq15W-RH-WXA"
+      }
+    },
+    {
+      "id": "a-haber",
+      "name": "A Haber",
+      "aliases": [
+        "AHaber"
+      ],
+      "country": "TR",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 44
+      },
+      "logo": "https://yt3.googleusercontent.com/iGfNwuCajXhAmxigBNcV9l5lB30dhtq7KcMsabzVB-9op67lUHGBa-CfMQKlJ94oC_9gc3Ti2A=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCKQhfw-lzz0uKnE1fY1PsAA"
+      }
+    },
+    {
+      "id": "cnn-turk",
+      "name": "CNN Türk",
+      "aliases": [
+        "CNN Turk",
+        "CNNTurk"
+      ],
+      "country": "TR",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 45
+      },
+      "logo": "https://yt3.googleusercontent.com/H6Fh64z_Vb9AYevqCPwgeyRAyd4mye6fqU2HN5Jj1RWtrtK5lbU3B2Nkxc_nJfpN_WpI5_flfBk=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCV6zcRug6Hqp1UX_FdyUeBg"
+      }
+    },
+    {
+      "id": "haberturk",
+      "name": "Habertürk",
+      "aliases": [
+        "Haberturk"
+      ],
+      "country": "TR",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 46
+      },
+      "logo": "https://yt3.googleusercontent.com/0g9DHHvJNnj9lzfaGXr-W9iuNmwKoWrLW60CmDf_CAYMD5rpzdtrIsizHpoxOEr3M0Ld5ezo=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UClGZC_r-sUcBdElAtDSrQ5g"
+      }
+    },
+    {
+      "id": "france-24-french",
+      "name": "France 24 French",
+      "aliases": [
+        "France 24",
+        "France 24 Français",
+        "FRANCE 24"
+      ],
+      "country": "FR",
+      "categories": [
+        "news",
+        "world"
+      ],
+      "ranks": {
+        "news": 59,
+        "world": 14
+      },
+      "logo": "https://yt3.googleusercontent.com/ytc/AIdro_k9aU_SRhYAWJjQ6AO7uzQDZE5mb7gmv4synLrC7hEWGjE=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCCCPCZNChQdGa9EkATeye4g"
+      }
+    },
+    {
+      "id": "france-24-spanish",
+      "name": "France 24 Español",
+      "aliases": [
+        "France 24 Spanish",
+        "France 24 es"
+      ],
+      "country": "FR",
+      "categories": [
+        "news",
+        "world"
+      ],
+      "ranks": {
+        "news": 68,
+        "world": 23
+      },
+      "logo": "https://yt3.googleusercontent.com/ytc/AIdro_kzqAgL2TukPL1ijpuPdoOgU75Av9cdQVf0mahAZSySyA=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCUdOoVWuWmgo1wByzcsyKDQ"
+      }
+    },
+    {
+      "id": "dw-espanol",
+      "name": "DW Español",
+      "aliases": [
+        "DW Spanish",
+        "DW en Español"
+      ],
+      "country": "DE",
+      "categories": [
+        "news",
+        "world"
+      ],
+      "ranks": {
+        "news": 67,
+        "world": 22
+      },
+      "logo": "https://yt3.googleusercontent.com/TOHGshxAMW2Meq-N9EWB3T71en-ziaWoiFYWcjrhxQpOW4Wog3HwrAjDZIeCvj1q9VLPt_YsCA=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCT4Jg8h03dD0iN3Pb5L0PMA"
+      }
+    },
+    {
+      "id": "al-jazeera-mubasher",
+      "name": "Al Jazeera Mubasher",
+      "aliases": [
+        "Aljazeera Mubasher",
+        "Al Jazeera Live",
+        "الجزيرة مباشر"
+      ],
+      "country": "QA",
+      "categories": [
+        "news",
+        "world"
+      ],
+      "ranks": {
+        "news": 62,
+        "world": 17
+      },
+      "logo": "https://yt3.googleusercontent.com/h0_bBdVgCAXIPJFnQ4hZtE87cDY_qO7rkDAue8qXdmOFxZ5NaO3AFD1uCUcst-EsBcGJ8zl8EQ=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCCv1Pd24oPErw5S7zJWltnQ"
+      }
+    },
+    {
+      "id": "al-hadath",
+      "name": "Al Hadath",
+      "aliases": [
+        "AlHadath",
+        "الحدث"
+      ],
+      "country": "AE",
+      "categories": [
+        "news",
+        "world"
+      ],
+      "ranks": {
+        "news": 64,
+        "world": 19
+      },
+      "logo": "https://yt3.googleusercontent.com/ehhpuQeVHO0g3kIPkmwrw1x0fLqDk7RyWH733oe4wcKb_1jBEMvGt4WVlQEEzcTCL6zq01K5HQ=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCrj5BGAhtWxDfqbza9T9hqA"
+      }
+    },
+    {
+      "id": "cnbc-arabia",
+      "name": "CNBC Arabia",
+      "aliases": [
+        "CNBCArabia",
+        "CNBC عربية"
+      ],
+      "country": "AE",
+      "categories": [
+        "business"
+      ],
+      "ranks": {
+        "business": 9
+      },
+      "logo": "https://yt3.googleusercontent.com/ytc/AIdro_m7-GJP6MCangn4Dc-jc0pEFSi5O31OvKzn6NL04rmLRq7q=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCMzjDiWXZgo3iwSxEn6by4A"
+      }
+    },
+    {
+      "id": "lbc",
+      "name": "LBC",
+      "aliases": [
+        "LBC UK",
+        "Leading Britain's Conversation",
+        "LBCOfficial"
+      ],
+      "country": "GB",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 72
+      },
+      "logo": "https://yt3.googleusercontent.com/lpwwyNcTDyHa_l8glu-RLPEEIm0aUwg5yU8W_eb2CAfiMrik8nZX-DoXQfUOUufMK2q0qKO8vg=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCb1Ti1WKPauPpXkYKVHNpsw"
+      }
+    },
+    {
+      "id": "channel-4-news",
+      "name": "Channel 4 News",
+      "aliases": [
+        "Channel 4",
+        "C4 News"
+      ],
+      "country": "GB",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 73
+      },
+      "logo": "https://yt3.googleusercontent.com/ytc/AIdro_mNdhtpAi0ZQmCqfkDSq6MQVdbfZe-c70nZ1qqdyQNzK3c=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCTrQ7HXWRRxr7OsOtodr2_w"
+      }
+    },
+    {
+      "id": "talksport",
+      "name": "talkSPORT",
+      "aliases": [
+        "TalkSport",
+        "talkSPORT 24/7"
+      ],
+      "country": "GB",
+      "categories": [
+        "sports"
+      ],
+      "ranks": {
+        "sports": 1
+      },
+      "logo": "https://yt3.googleusercontent.com/i_nrwhCjuhW-XibmYmGBLptarZmwXf5qma5vXgVEVZKR7FkpPvjx4oWt5vUccCBI2WIn3RscRFI=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCWw6scNyopJ0yjMu1SyOEyw"
+      }
+    },
+    {
+      "id": "sky-sports-news",
+      "name": "Sky Sports News",
+      "aliases": [
+        "Sky Sports",
+        "SkySportsNews"
+      ],
+      "country": "GB",
+      "categories": [
+        "sports"
+      ],
+      "ranks": {
+        "sports": 4
+      },
+      "logo": "https://yt3.googleusercontent.com/DoESxkAU4oFxt4j2Ge52qp-z8tTshio3hHk_s8JVGGWpHYftkXh0KW8alS9-pfQT-oA7KrNf4A=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCcw05gGzjLIs5dnxGkQHMvw"
+      }
+    },
+    {
+      "id": "sky-sports-football",
+      "name": "Sky Sports Football",
+      "aliases": [
+        "SkySportsFootball"
+      ],
+      "country": "GB",
+      "categories": [
+        "sports"
+      ],
+      "ranks": {
+        "sports": 13
+      },
+      "logo": "https://yt3.googleusercontent.com/G7z4YBDXcrq58akIZ1fZlHi6wkuDwPUOJyvO-gQcoRg9y1A825phdUuTY7wXIF2bzaj3wG11Wbc=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCZ7wY7MRDSygp63HIEfdQZA"
+      }
+    },
+    {
+      "id": "sky-sports-premier-league",
+      "name": "Sky Sports Premier League",
+      "aliases": [
+        "Sky Sports PL"
+      ],
+      "country": "GB",
+      "categories": [
+        "sports"
+      ],
+      "ranks": {
+        "sports": 14
+      },
+      "logo": "https://yt3.googleusercontent.com/F94vJb_7lJg2VVAqCtKtXwnuX1wiHfb6VGCRDX3A8N--L0EXrtQsbSQLe-RLqo-8HUs-P01QMw=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCNAf1k0yIjyGu3k9BwAg3lg"
+      }
+    },
+    {
+      "id": "sky-sports-f1",
+      "name": "Sky Sports F1",
+      "aliases": [
+        "SkySportsF1"
+      ],
+      "country": "GB",
+      "categories": [
+        "sports"
+      ],
+      "ranks": {
+        "sports": 20
+      },
+      "logo": "https://yt3.googleusercontent.com/Xt_Cq5mjf9kPYOfJ9zfX-aAwKbK4rx4rSnKAhG6eF8pu6vo1Jw0ty7k8DbdQEOmt10uuufG6Bw=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UC3kxJQ9RfaS5CKeYbbFMi4Q"
+      }
+    },
+    {
+      "id": "fox-business",
+      "name": "Fox Business",
+      "aliases": [
+        "Fox Business Network",
+        "FBN"
+      ],
+      "country": "US",
+      "categories": [
+        "business"
+      ],
+      "ranks": {
+        "business": 3
+      },
+      "logo": "https://yt3.googleusercontent.com/ytc/AIdro_nK51qId_r96-J2XXuIH7yvbP7pIzwuG_L9i4bYx3w4IzI=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCCXoCcu9Rp7NPbTzIvogpZg"
+      }
+    },
+    {
+      "id": "yahoo-finance",
+      "name": "Yahoo Finance",
+      "aliases": [
+        "YahooFinance",
+        "Yahoo! Finance"
+      ],
+      "country": "US",
+      "categories": [
+        "business"
+      ],
+      "ranks": {
+        "business": 4
+      },
+      "logo": "https://yt3.googleusercontent.com/Z6BMAACHMcGAFniv21LArJ3gc2nFDpjP4QAmEuTxUi3VZLBbkNH2Hqc3n2rIvCbVVJQ8lnCjsg=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCEAZeUIeJs0IjQiqTCdVSIg"
+      }
+    },
+    {
+      "id": "cnbc-television",
+      "name": "CNBC Television",
+      "aliases": [
+        "CNBC TV",
+        "CNBC Live"
+      ],
+      "country": "US",
+      "categories": [
+        "business"
+      ],
+      "ranks": {
+        "business": 13
+      },
+      "logo": "https://yt3.googleusercontent.com/m5dRXUmCucfjKzBPXgu_Rztfe2glZ3Otj22pX3hoRkzMYY9A7YcW3CZI-3VMa-KVBQPXE3eQLA=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCrp_UI8XtuYfpiqluWLD7Lw"
+      }
+    },
+    {
+      "id": "cbs-sports",
+      "name": "CBS Sports",
+      "aliases": [
+        "CBSSports",
+        "CBS Sports HQ"
+      ],
+      "country": "US",
+      "categories": [
+        "sports"
+      ],
+      "ranks": {
+        "sports": 2
+      },
+      "logo": "https://yt3.googleusercontent.com/jnGO8vkeg1R9IAaIHIej_SS9tzYXtyk54KwbHovEq2No3HfvV6mw2CYVIoFg2ThbFTnkUiSIBw=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCja8sZ2T4ylIqjggA1Zuukg"
+      }
+    },
+    {
+      "id": "bein-sports-usa",
+      "name": "beIN SPORTS USA",
+      "aliases": [
+        "beIN SPORTS",
+        "beINSPORTSUSA"
+      ],
+      "country": "US",
+      "categories": [
+        "sports"
+      ],
+      "ranks": {
+        "sports": 3
+      },
+      "logo": "https://yt3.googleusercontent.com/ytc/AIdro_m1eHN0iyOn0rawZCtwzRqk8Tbf_vd58vYuWeL36EDhbLzd=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UC0YatYmg5JRYzXJPxIdRd8g"
+      }
+    },
+    {
+      "id": "espn",
+      "name": "ESPN",
+      "aliases": [
+        "ESPN"
+      ],
+      "country": "US",
+      "categories": [
+        "sports"
+      ],
+      "ranks": {
+        "sports": 5
+      },
+      "logo": "https://yt3.googleusercontent.com/ytc/AIdro_mjPkMeFcQxySKuGOn-eSPaOaTK55KKtjF7LTkkwidfCP1D=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCiWLfSweyRNmLpgEHekhoAg"
+      }
+    },
+    {
+      "id": "fox-sports",
+      "name": "FOX Sports",
+      "aliases": [
+        "Fox Sports",
+        "FoxSports"
+      ],
+      "country": "US",
+      "categories": [
+        "sports"
+      ],
+      "ranks": {
+        "sports": 6
+      },
+      "logo": "https://yt3.googleusercontent.com/TzefJpalKWO0akoDZBlYLwAsgYLhK8OTkdclGr8KHW0V8EIi6uhfQZEpaB2Ln3hKjOgYjgiS4w=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCwNqHDsnBCKT-olwJwIFyfg"
+      }
+    },
+    {
+      "id": "nbc-sports",
+      "name": "NBC Sports",
+      "aliases": [
+        "NBCSports"
+      ],
+      "country": "US",
+      "categories": [
+        "sports"
+      ],
+      "ranks": {
+        "sports": 7
+      },
+      "logo": "https://yt3.googleusercontent.com/UX0rR-uHFPaCC86o7AVzm7YT6b6Pz51GeQH9O6KtEcE56-7iYfPErXVybWve6aWHIelFV06OCuE=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCqZQlzSHbVJrwrn5XvzrzcA"
+      }
+    },
+    {
+      "id": "yes-network",
+      "name": "YES Network",
+      "aliases": [
+        "YESNetwork"
+      ],
+      "country": "US",
+      "categories": [
+        "sports"
+      ],
+      "ranks": {
+        "sports": 10
+      },
+      "logo": "https://yt3.googleusercontent.com/o-_pO-trUbGwTUJFOqd1_lOqUR_0JC9tfvii6JWguhI-vf-vOaGJbBW-KfXefvIRtQn0inw5cg=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCJXltguGSVIZAcbIglaZ-mA"
+      }
+    },
+    {
+      "id": "espn-fc",
+      "name": "ESPN FC",
+      "aliases": [
+        "ESPNFC"
+      ],
+      "country": "US",
+      "categories": [
+        "sports"
+      ],
+      "ranks": {
+        "sports": 19
+      },
+      "logo": "https://yt3.googleusercontent.com/ytc/AIdro_m9M03AM9MAPhowS2oDLOamub1K-6D4mlzMYY0I44Sn4bY=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UC6c1z7bA__85CIWZ_jpCK-Q"
+      }
+    },
+    {
+      "id": "cnbc-awaaz",
+      "name": "CNBC Awaaz",
+      "aliases": [
+        "CNBCAwaaz",
+        "CNBC Hindi"
+      ],
+      "country": "IN",
+      "categories": [
+        "business"
+      ],
+      "ranks": {
+        "business": 7
+      },
+      "logo": "https://yt3.googleusercontent.com/WtM9ZMpGO79fza5Bd0A51JOjsm6rX6_aNMZdw6m1hTv8viMWJo5nvHzWxHg8auRkelGPkCDHCSw=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCQIycDaLsBpMKjOCeaKUYVg"
+      }
+    },
+    {
+      "id": "star-sports",
+      "name": "Star Sports",
+      "aliases": [
+        "Star Sports India",
+        "StarSportsIndia"
+      ],
+      "country": "IN",
+      "categories": [
+        "sports"
+      ],
+      "ranks": {
+        "sports": 15
+      },
+      "logo": "https://yt3.googleusercontent.com/ytc/AIdro_kCS1WXPpOrv18KwqChILR5X17xmwpOH6aSR6l1Akq-gAU=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UC2iihojySb58j_Q4zL7VI5w"
+      }
+    },
+    {
+      "id": "sony-sports-network",
+      "name": "Sony Sports Network",
+      "aliases": [
+        "Sony Sports",
+        "SonySportsNetwork"
+      ],
+      "country": "IN",
+      "categories": [
+        "sports"
+      ],
+      "ranks": {
+        "sports": 16
+      },
+      "logo": "https://yt3.googleusercontent.com/2KpL4E7BBvDnywz0BLJXu0cMG_bqiXv6cMQ_dL4MNRTrQYIB6ydv8Tp1PnEvmx6Sg6d4yp7P=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UC_WKb6N9iTGc77hxwXLDrbA"
+      }
+    },
+    {
+      "id": "eurosport-india",
+      "name": "Eurosport India",
+      "aliases": [
+        "Eurosport"
+      ],
+      "country": "IN",
+      "categories": [
+        "sports"
+      ],
+      "ranks": {
+        "sports": 22
+      },
+      "logo": "https://yt3.googleusercontent.com/BnDaIaGrcKDsWENunFvV3h5rNx3FywJ5xshDvxLK-9neJwpeFaU5VIMy_TJEMiahTmKtq1ij=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCj_lk-oEyJbTudo2FkS60Fg"
+      }
+    },
+    {
+      "id": "prasar-bharati-sports",
+      "name": "Prasar Bharati Sports",
+      "aliases": [
+        "Prasar Bharati Sports",
+        "DD Sports"
+      ],
+      "country": "IN",
+      "categories": [
+        "sports"
+      ],
+      "ranks": {
+        "sports": 23
+      },
+      "logo": "https://yt3.googleusercontent.com/aNhhaO0tmH7mc-6BBDPe7AyiREHEVBEeEPigNxENCZsEnIGAPpNEoPm_zFhyHJZ3Y8KJn27dDE0=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCX2eNtU1ZG3x4OpdP2UIlJA"
+      }
+    },
+    {
+      "id": "cnbc-africa",
+      "name": "CNBC Africa",
+      "aliases": [
+        "CNBCAfrica"
+      ],
+      "country": "ZA",
+      "categories": [
+        "business"
+      ],
+      "ranks": {
+        "business": 10
+      },
+      "logo": "https://yt3.googleusercontent.com/7fmnCnhawr7hPnQJ3jIM8fOrxRmYIQwAzryXyViScOc9ou6f7Pf5JahdRGIT1RZLeh_Aupf_Sg=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCsba91UGiQLFOb5DN3Z_AdQ"
+      }
+    },
+    {
+      "id": "cnbc-indonesia",
+      "name": "CNBC Indonesia",
+      "aliases": [
+        "CNBCIndonesia",
+        "CNBC ID"
+      ],
+      "country": "ID",
+      "categories": [
+        "business"
+      ],
+      "ranks": {
+        "business": 11
+      },
+      "logo": "https://yt3.googleusercontent.com/So_LPmy2cMOrzc3zmyFOs333uRCcjOlHxqvc-yWAEIdTtjgcT27-_aC5dS-0WWuiGA3V7O4t=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCGN9JsnkvK05v2lnTI_-uGA"
+      }
+    },
+    {
+      "id": "bnn-bloomberg",
+      "name": "BNN Bloomberg",
+      "aliases": [
+        "BNNBloomberg",
+        "BNN"
+      ],
+      "country": "CA",
+      "categories": [
+        "business"
+      ],
+      "ranks": {
+        "business": 12
+      },
+      "logo": "https://yt3.googleusercontent.com/rhk-mPhj_3E3CajG8jzeSpCmnDZ_D3swF_gP0rxrFjrOvR7UFGSEMQfLCQDt5-cyi4P6taaPsc0=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UC5aNPmKYwbudeNngDMTY3lw"
+      }
+    },
+    {
+      "id": "sportsnet",
+      "name": "Sportsnet",
+      "aliases": [
+        "Sportsnet Canada"
+      ],
+      "country": "CA",
+      "categories": [
+        "sports"
+      ],
+      "ranks": {
+        "sports": 8
+      },
+      "logo": "https://yt3.googleusercontent.com/ytc/AIdro_lhlHXzqaG5uUBTU0OaM53lnRcb94wt34nf_m9kIElWBOk=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCVhibwHk4WKw4leUt6JfRLg"
+      }
+    },
+    {
+      "id": "tsn",
+      "name": "TSN",
+      "aliases": [
+        "TSN Canada",
+        "TSN_Sports"
+      ],
+      "country": "CA",
+      "categories": [
+        "sports"
+      ],
+      "ranks": {
+        "sports": 9
+      },
+      "logo": "https://yt3.googleusercontent.com/Q5VrjIiAw8tiDOyw60o-RkplD7DKg2e3czceOz01meMawpnstUCPx60_57r8lhxXAt-QXs2Xv7o=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UC--i2rV5NCxiEIPefr3l-zQ"
+      }
+    },
+    {
+      "id": "cbc-news",
+      "name": "CBC News",
+      "aliases": [
+        "CBC",
+        "CBC News Canada"
+      ],
+      "country": "CA",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 74
+      },
+      "logo": "https://yt3.googleusercontent.com/9bJu0WRWPRgja30h3i5gh3Mg4T94dVfcm6L8SEhjkM3j-AwqFKQZp1JxLhXpSVYzQjJTOXiw2vM=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCuFFtHWoLl5fauMMD5Ww2jA"
+      }
+    },
+    {
+      "id": "abc-news-australia",
+      "name": "ABC News (Australia)",
+      "aliases": [
+        "ABC Australia",
+        "ABC News Australia"
+      ],
+      "country": "AU",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 75
+      },
+      "logo": "https://yt3.googleusercontent.com/sc9xa2bYk6pIuKX3qgMHSrxEkuPmg57JMl_lRaJqCZxuSIeQt1B6BV23c-16Q3b7Aep0on1b=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCVgO39Bk5sMo66-6o6Spn6Q"
+      }
+    },
+    {
+      "id": "channels-television",
+      "name": "Channels Television",
+      "aliases": [
+        "Channels TV",
+        "ChannelsTV"
+      ],
+      "country": "NG",
+      "categories": [
+        "news"
+      ],
+      "ranks": {
+        "news": 76
+      },
+      "logo": "https://yt3.googleusercontent.com/OqS-SqLLCuiLAEzbqzYFZsFARUgprLR8CD3TmZFgFcnMXygB0OjoOtDfVtWuH3agRTzQlor9KbA=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCEXGDNclvmg6RW0vipJYsTQ"
+      }
+    },
+    {
+      "id": "t-sports",
+      "name": "T Sports",
+      "nameBn": "টি স্পোর্টস",
+      "aliases": [
+        "TSports",
+        "T Sports BD",
+        "টি স্পোর্টস লাইভ"
+      ],
+      "country": "BD",
+      "categories": [
+        "sports"
+      ],
+      "ranks": {
+        "sports": 12
+      },
+      "logo": "https://yt3.googleusercontent.com/eY6Yt0YDmWSheMmneYNjUD_2N5p8r2nFca9CENifrZ9TugWxrQW24oznjqBJPOFmSs2M6avemg=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UC2t9imwIR7xlDfma3CmRKJQ"
+      }
+    },
+    {
+      "id": "icc",
+      "name": "ICC",
+      "aliases": [
+        "International Cricket Council",
+        "ICC Cricket"
+      ],
+      "country": "AE",
+      "categories": [
+        "sports"
+      ],
+      "ranks": {
+        "sports": 11
+      },
+      "logo": "https://yt3.googleusercontent.com/78fjpGo2Fn7MJOhlLyqamRQaNlMZBP_ZYJiFh5BRRLa2qHi-IlANnhiY7pYEYc_mcFfP7iCxAg=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCt2JXOLNxqry7B_4rRZME3Q"
+      }
+    },
+    {
+      "id": "bein-sports",
+      "name": "beIN SPORTS",
+      "aliases": [
+        "beINSPORTS",
+        "beIN SPORTS MENA"
+      ],
+      "country": "QA",
+      "categories": [
+        "sports"
+      ],
+      "ranks": {
+        "sports": 17
+      },
+      "logo": "https://yt3.googleusercontent.com/ytc/AIdro_kb1MTQ2n-OsKeNRdC1TZhogcVypdt91CB7QxIcRtg_drs=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCJUCcJUeh0Cz2xyKwkw5Q1w"
+      }
+    },
+    {
+      "id": "eurosport-france",
+      "name": "Eurosport France",
+      "aliases": [
+        "Eurosport",
+        "Eurosport FR"
+      ],
+      "country": "FR",
+      "categories": [
+        "sports"
+      ],
+      "ranks": {
+        "sports": 18
+      },
+      "logo": "https://yt3.googleusercontent.com/c1czBFQIRI3AxywPD906-0gC1iaFrlyPR0knA6rcyCrBqkIjKXPfkuWrzajIkO9KNNcEXEYnyg=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCozt5iXNqmhU1I7tcjJ0UFQ"
+      }
+    },
+    {
+      "id": "ptv-sports",
+      "name": "PTV Sports",
+      "aliases": [
+        "PTVSports",
+        "PTV Sports Live"
+      ],
+      "country": "PK",
+      "categories": [
+        "sports"
+      ],
+      "ranks": {
+        "sports": 21
+      },
+      "logo": "https://yt3.googleusercontent.com/xhE5TwIRnm8eLnjaxUnqG6hpKpnhb6QZ9yOmGgPa0vKwarMBRa9AqT5u8aQ4Hxc_af-TpUmw34s=s88-c-k-c0x00ffffff-no-rj",
+      "source": {
+        "type": "youtubeChannel",
+        "channelId": "UCnoH_iEE4tgVznLT97Kb7ig"
+      }
+    }
+  ]
+}

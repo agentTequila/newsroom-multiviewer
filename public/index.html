@@ -2,48 +2,297 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Newsroom Multiviewer</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/styles.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Newsroom Multiviewer — Live TV walls, ready in one click</title>
+  <meta name="description" content="Pick Local News, World News, Business or Sports and get a live Focus wall of official news channels. No signup. Everything personal stays in your browser.">
+  <meta name="theme-color" content="#0b0f17">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <div id="app">
-    <header id="topbar">
-      <div class="brand">
-        <button id="menu-btn" type="button" aria-label="Toggle channel list" title="Toggle channel list">☰</button>
-        <h1>Newsroom Multiviewer</h1>
-      </div>
-      <div id="layout-pills" role="group" aria-label="Wall layout"></div>
-      <button id="fullscreen-btn" type="button" aria-label="Toggle fullscreen" title="Fullscreen" aria-pressed="false">⛶</button>
-    </header>
-    <div class="body">
-      <aside id="sidebar" aria-label="Channels">
-        <div class="search-wrap">
-          <input id="search-input" type="search" placeholder="Search channels…" aria-label="Search channels" autocomplete="off">
+<div id="app" data-screen="picker">
+  <main id="picker" class="screen picker">
+    <div class="picker-inner">
+      <header class="picker-head">
+        <div class="brand-row">
+          <span class="brand-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="eyebrow">Newsroom Multiviewer</span>
         </div>
-        <div id="channel-list" aria-live="polite"></div>
-        <button id="add-link-btn" type="button">＋ Add link</button>
+        <h1>Live TV walls,<br>ready in one click.</h1>
+        <p class="lede">Pick a topic. We find the official channels that are live right now and build a Focus wall around them. No signup, no setup, no server to run.</p>
+      </header>
+
+      <div id="shared-card" class="shared-card" hidden>
+        <div>
+          <strong>Someone shared a wall with you</strong>
+          <p id="shared-summary" class="muted"></p>
+        </div>
+        <div class="shared-actions">
+          <button id="open-shared-btn" class="btn primary" type="button">Open shared wall</button>
+          <button id="dismiss-shared-btn" class="btn ghost" type="button">Dismiss</button>
+        </div>
+      </div>
+
+      <div id="preset-grid" class="preset-grid">
+        <article class="preset-card" data-preset="local">
+          <button class="preset-button" id="preset-local" data-preset="local" type="button">
+            <span class="preset-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.1 7-11a7 7 0 1 0-14 0c0 5.9 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+            </span>
+            <span class="preset-text">
+              <span class="preset-title">Local News</span>
+              <span class="preset-desc">Top live channels for your country</span>
+            </span>
+            <span class="preset-go" aria-hidden="true">→</span>
+          </button>
+          <div class="preset-country">
+            <label for="local-country">Country</label>
+            <select id="local-country" class="select"></select>
+          </div>
+        </article>
+
+        <article class="preset-card" data-preset="world">
+          <button class="preset-button" id="preset-world" data-preset="world" type="button">
+            <span class="preset-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.6-4-9s1.4-6.5 4-9Z"/></svg>
+            </span>
+            <span class="preset-text">
+              <span class="preset-title">World News</span>
+              <span class="preset-desc">Top live international news channels</span>
+            </span>
+            <span class="preset-go" aria-hidden="true">→</span>
+          </button>
+        </article>
+
+        <article class="preset-card" data-preset="business">
+          <button class="preset-button" id="preset-business" data-preset="business" type="button">
+            <span class="preset-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 2 4-5"/></svg>
+            </span>
+            <span class="preset-text">
+              <span class="preset-title">Business</span>
+              <span class="preset-desc">Markets, money and business news</span>
+            </span>
+            <span class="preset-go" aria-hidden="true">→</span>
+          </button>
+        </article>
+
+        <article class="preset-card" data-preset="sports">
+          <button class="preset-button" id="preset-sports" data-preset="sports" type="button">
+            <span class="preset-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>
+            </span>
+            <span class="preset-text">
+              <span class="preset-title">Sports</span>
+              <span class="preset-desc">Live sports news and sport channels</span>
+            </span>
+            <span class="preset-go" aria-hidden="true">→</span>
+          </button>
+        </article>
+      </div>
+
+      <p id="picker-notice" class="picker-notice" role="status" aria-live="polite" hidden></p>
+
+      <div id="catalog-error" class="catalog-error" hidden>
+        <span>Couldn't load channels.</span>
+        <button id="catalog-retry-btn" class="btn small" type="button">Retry</button>
+      </div>
+
+      <div class="picker-actions">
+        <button id="open-last-wall-btn" class="btn primary big" type="button" hidden>Open my last wall</button>
+        <span id="last-wall-summary" class="muted"></span>
+      </div>
+
+      <footer class="picker-foot">
+        <p>Walls and links stay in this browser. No account, no tracking.</p>
+        <button id="picker-import-btn" class="btn ghost small" type="button">Import backup</button>
+      </footer>
+      <p id="import-error" class="form-error" role="alert" hidden></p>
+    </div>
+  </main>
+
+  <div id="wall" class="screen wall" hidden>
+    <header id="wall-header" class="wall-header">
+      <button id="home-btn" class="brand-button" type="button" title="Back to the picker">
+        <span class="brand-glyph small" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>Newsroom Multiviewer</span>
+      </button>
+      <div class="header-actions">
+        <div class="layout-wrap">
+          <button id="layout-btn" class="btn header-btn" type="button" aria-haspopup="true" aria-expanded="false" title="Change layout">Focus 4 ▾</button>
+          <div id="layout-popover" class="popover" hidden>
+            <div class="popover-group">
+              <span class="popover-label">Grid</span>
+              <div id="layout-grid-options" class="layout-options"></div>
+            </div>
+            <div class="popover-group">
+              <span class="popover-label">Focus</span>
+              <div id="layout-focus-options" class="layout-options"></div>
+            </div>
+          </div>
+        </div>
+        <button id="auto-update-btn" class="btn header-btn toggle" type="button" aria-pressed="true" title="Auto-update live streams (U)">Auto-update: On</button>
+        <button id="resync-all-btn" class="btn header-btn" type="button" title="Resync all visible tiles (Shift+R)">Resync all</button>
+        <button id="fullscreen-btn" class="btn header-btn icon-btn" type="button" aria-label="Enter fullscreen" title="Fullscreen">⛶</button>
+        <button id="sidebar-toggle-btn" class="btn header-btn icon-btn" type="button" aria-label="Toggle channel sidebar" aria-expanded="true" title="Toggle sidebar (B)">☰</button>
+      </div>
+    </header>
+
+    <div id="wall-notice" class="wall-notice" role="status" aria-live="polite" hidden>
+      <span id="wall-notice-text"></span>
+      <button id="wall-notice-close" class="icon-close" type="button" aria-label="Dismiss notice">×</button>
+    </div>
+
+    <div class="wall-body">
+      <aside id="sidebar" class="sidebar" aria-label="Channel sidebar">
+        <div class="sidebar-top">
+          <div class="search-wrap">
+            <input id="search-input" type="search" placeholder="Search channels…" aria-label="Search channels" autocomplete="off" spellcheck="false">
+          </div>
+          <div id="category-chips" class="chips" role="group" aria-label="Filter by category">
+            <button class="chip active" type="button" data-category="all">All</button>
+            <button class="chip" type="button" data-category="news">News</button>
+            <button class="chip" type="button" data-category="world">World</button>
+            <button class="chip" type="button" data-category="business">Business</button>
+            <button class="chip" type="button" data-category="sports">Sports</button>
+          </div>
+          <select id="country-filter" class="select" aria-label="Filter by country">
+            <option value="">All countries</option>
+          </select>
+          <div class="sidebar-tools">
+            <button id="my-walls-btn" class="btn small" type="button">My Walls</button>
+            <button id="share-btn" class="btn small" type="button">Share</button>
+            <button id="backup-btn" class="btn small" type="button">Backup</button>
+          </div>
+        </div>
+        <div id="sidebar-list" class="sidebar-list">
+          <section id="favorites-section" class="channel-section" hidden>
+            <h2 class="section-title">Favourites</h2>
+            <div id="favorites-list" class="channel-rows"></div>
+          </section>
+          <section class="channel-section">
+            <h2 class="section-title">Channels</h2>
+            <div id="channels-list" class="channel-rows"></div>
+            <p id="no-matches" class="no-matches" hidden>No matches with current filters — <button id="clear-filters-btn" class="link-btn" type="button">Clear filters</button></p>
+          </section>
+          <section class="channel-section">
+            <div class="section-head">
+              <h2 class="section-title">Custom links</h2>
+              <button id="add-custom-btn" class="btn small primary" type="button">＋ Add link</button>
+            </div>
+            <div id="custom-list" class="channel-rows"></div>
+            <p id="custom-empty" class="muted small-note">No custom links yet. Add any YouTube channel or live video; it stays in this browser.</p>
+          </section>
+        </div>
       </aside>
-      <main id="wall" aria-label="Video wall"></main>
+      <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+      <section id="stage" class="stage" aria-label="Wall">
+        <div id="grid" class="grid" data-layout="focus-4" aria-label="Channel wall"></div>
+      </section>
     </div>
   </div>
 
-  <dialog id="add-dialog" aria-labelledby="add-dialog-title">
-    <form id="add-form" method="dialog">
-      <h2 id="add-dialog-title">Add a custom link</h2>
-      <label for="add-name">Name</label>
-      <input id="add-name" type="text" maxlength="60" required placeholder="e.g. Somoy TV Live" autocomplete="off">
-      <label for="add-url">YouTube link</label>
-      <input id="add-url" type="text" required placeholder="https://www.youtube.com/@channel or https://youtu.be/…" autocomplete="off">
-      <p id="add-error" role="alert"></p>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</div>
+
+<input type="file" id="import-file" accept=".json,application/json,text/plain" hidden>
+
+<dialog id="add-custom-dialog" class="dialog" aria-labelledby="add-custom-title">
+  <form id="add-custom-form" novalidate>
+    <h2 id="add-custom-title">Add a YouTube link</h2>
+    <p class="dialog-lede">Channel links follow the channel's live stream automatically. Video links can too.</p>
+    <label class="field">
+      <span>Name</span>
+      <input id="custom-name" maxlength="60" required autocomplete="off" placeholder="e.g. My newsroom live">
+    </label>
+    <label class="field">
+      <span>YouTube link</span>
+      <input id="custom-url" required autocomplete="off" spellcheck="false" placeholder="https://www.youtube.com/@channel or a video link">
+    </label>
+    <label id="custom-follow-wrap" class="check">
+      <input type="checkbox" id="custom-follow" checked>
+      <span>Follow this channel's live stream</span>
+    </label>
+    <p id="custom-error" class="form-error" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn ghost" data-close-dialog>Cancel</button>
+      <button type="submit" id="custom-submit" class="btn primary">Add link</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="my-walls-dialog" class="dialog" aria-labelledby="my-walls-title">
+  <div>
+    <h2 id="my-walls-title">My Walls</h2>
+    <p class="dialog-lede">Saved walls live in this browser only. Opening a wall replaces the one on screen.</p>
+    <div id="my-walls-list" class="walls-list"></div>
+    <form id="save-wall-form" novalidate>
+      <label class="field">
+        <span>Save the current wall as</span>
+        <input id="save-wall-name" maxlength="60" autocomplete="off" placeholder="e.g. Morning shift">
+      </label>
+      <p id="wall-error" class="form-error" role="alert" hidden></p>
       <div class="dialog-actions">
-        <button id="add-cancel" type="button">Cancel</button>
-        <button id="add-submit" type="submit">Add link</button>
+        <button type="button" class="btn ghost" data-close-dialog>Close</button>
+        <button type="submit" id="save-wall-submit" class="btn primary">Save current wall</button>
       </div>
     </form>
-  </dialog>
+  </div>
+</dialog>
 
-  <script type="module" src="/app.js"></script>
+<dialog id="backup-dialog" class="dialog" aria-labelledby="backup-title">
+  <div>
+    <h2 id="backup-title">Backup</h2>
+    <p class="dialog-lede">The backup file contains everything this browser stores for the multiviewer: walls, custom links, favourites and settings. It never leaves your device unless you share it.</p>
+    <div class="backup-actions">
+      <button id="export-backup-btn" class="btn primary" type="button">Export backup</button>
+      <button id="import-backup-btn" class="btn" type="button">Import backup</button>
+    </div>
+    <p id="backup-error" class="form-error" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn ghost" data-close-dialog>Close</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="share-dialog" class="dialog" aria-labelledby="share-title">
+  <div>
+    <h2 id="share-title">Copy wall link</h2>
+    <p class="dialog-lede">Automatic copy wasn't allowed by this browser. Select the link and copy it.</p>
+    <label class="field">
+      <span>Wall link</span>
+      <input id="share-link-input" type="text" readonly>
+    </label>
+    <div class="dialog-actions">
+      <button type="button" class="btn ghost" data-close-dialog>Close</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="help-dialog" class="dialog help-dialog" aria-labelledby="help-title">
+  <div>
+    <h2 id="help-title">Keyboard shortcuts</h2>
+    <table class="shortcut-table">
+      <tbody>
+        <tr><th><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>Select the neighbouring tile</td></tr>
+        <tr><th><kbd>M</kbd></th><td>Listen (unmute) the selected tile</td></tr>
+        <tr><th><kbd>E</kbd></th><td>Expand or collapse the selected tile</td></tr>
+        <tr><th><kbd>F</kbd></th><td>Make the selected tile the focus</td></tr>
+        <tr><th><kbd>R</kbd></th><td>Resync the selected tile</td></tr>
+        <tr><th><kbd>Shift</kbd> + <kbd>R</kbd></th><td>Resync all visible tiles</td></tr>
+        <tr><th><kbd>U</kbd></th><td>Turn auto-update on or off</td></tr>
+        <tr><th><kbd>B</kbd></th><td>Show or hide the channel sidebar</td></tr>
+        <tr><th><kbd>Esc</kbd></th><td>Close a dialog, cancel a drag, or collapse an expanded tile</td></tr>
+        <tr><th><kbd>?</kbd></th><td>Show this help</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">Shortcuts pause while you are typing in a search box or dialog.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn primary" data-close-dialog>Got it</button>
+    </div>
+  </div>
+</dialog>
+
+<script type="module" src="./app.js"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 // Resolves a YouTube channel source to its current live video ID,
-// with an in-memory cache, stale-on-error fallback, and force rate limit.
+// with an async cache adapter, stale-on-error fallback, and force rate limit.
 
 import { parseLivePage, sourceKey } from './youtube.js';
 
@@ -18,6 +18,30 @@ export const RESOLVER_DEFAULTS = {
   fetchTimeoutMs: 10_000,
 };
 
+function memoryCache() {
+  const entries = new Map();
+  return {
+    async get(key) {
+      return entries.has(key) ? entries.get(key) : null;
+    },
+    async set(key, entry) {
+      entries.set(key, entry);
+    },
+  };
+}
+
+function isCacheEntry(entry) {
+  return (
+    !!entry &&
+    typeof entry === 'object' &&
+    !!entry.result &&
+    typeof entry.result === 'object' &&
+    typeof entry.result.status === 'string' &&
+    typeof entry.expiresAt === 'number' &&
+    Number.isFinite(entry.expiresAt)
+  );
+}
+
 export function createResolver(options = {}) {
   const fetchImpl = options.fetchImpl || globalThis.fetch;
   const now = options.now || Date.now;
@@ -25,10 +49,29 @@ export function createResolver(options = {}) {
   const staleMs = options.staleMs ?? RESOLVER_DEFAULTS.staleMs;
   const forceCooldownMs = options.forceCooldownMs ?? RESOLVER_DEFAULTS.forceCooldownMs;
   const fetchTimeoutMs = options.fetchTimeoutMs ?? RESOLVER_DEFAULTS.fetchTimeoutMs;
+  const cache = options.cache || memoryCache();
+  // Shared cache retention is the stale window so lastSuccess survives TTL expiry.
+  const cacheTtlSeconds = Math.max(1, Math.ceil(staleMs / 1000));
 
-  const cache = new Map(); // key -> { result, expiresAt, lastForcedAt, lastSuccess }
   const inFlight = new Map(); // key -> Promise<Result>
   const handleToChannel = new Map(); // handle -> channelId
+
+  async function cacheGet(key) {
+    try {
+      const entry = await cache.get(key);
+      return isCacheEntry(entry) ? entry : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function cacheSet(key, entry) {
+    try {
+      await cache.set(key, entry, cacheTtlSeconds);
+    } catch {
+      // Best-effort cache: a failed write must never break resolution.
+    }
+  }
 
   async function lookup(source) {
     let url;
@@ -61,45 +104,64 @@ export function createResolver(options = {}) {
     throw new Error('Unrecognised YouTube page');
   }
 
-  async function refresh(key, source) {
+  async function refresh(key, source, prev, lastForcedAt) {
     let outcome;
     try {
       outcome = await lookup(source);
     } catch {
       const t = now();
-      const prev = cache.get(key);
-      if (prev && prev.lastSuccess && t - prev.lastSuccess.at <= staleMs) {
-        outcome = { status: 'live', videoId: prev.lastSuccess.videoId, stale: true };
+      const lastSuccess = prev && prev.lastSuccess ? prev.lastSuccess : null;
+      if (lastSuccess && t - lastSuccess.at <= staleMs) {
+        outcome = { status: 'live', videoId: lastSuccess.videoId, stale: true };
       } else {
         outcome = { status: 'error', message: LOOKUP_FAILED };
       }
-      cache.set(key, {
+      await cacheSet(key, {
         result: outcome,
         expiresAt: t + ttl.error,
-        lastForcedAt: prev ? prev.lastForcedAt : 0,
-        lastSuccess: prev ? prev.lastSuccess : null,
+        lastForcedAt,
+        lastSuccess,
       });
       return { ...outcome };
     }
 
     const t = now();
-    const prev = cache.get(key) || { lastForcedAt: 0, lastSuccess: null };
+    const base = prev || { lastForcedAt: 0, lastSuccess: null };
     if (outcome.status === 'live') {
-      cache.set(key, {
+      await cacheSet(key, {
         result: outcome,
         expiresAt: t + ttl.live,
-        lastForcedAt: prev.lastForcedAt,
+        lastForcedAt,
         lastSuccess: { videoId: outcome.videoId, at: t },
       });
     } else {
-      cache.set(key, {
+      await cacheSet(key, {
         result: outcome,
         expiresAt: t + ttl.offline,
-        lastForcedAt: prev.lastForcedAt,
-        lastSuccess: prev.lastSuccess,
+        lastForcedAt,
+        lastSuccess: base.lastSuccess || null,
       });
     }
     return { ...outcome };
+  }
+
+  async function resolveKey(key, source, force) {
+    const cached = await cacheGet(key);
+    const t = now();
+    let prev = cached;
+    let lastForcedAt = cached && typeof cached.lastForcedAt === 'number' ? cached.lastForcedAt : 0;
+
+    if (cached && cached.expiresAt > t) {
+      const cooldownOver = t - (Number.isFinite(lastForcedAt) ? lastForcedAt : 0) >= forceCooldownMs;
+      if (!force || !cooldownOver) return { ...cached.result };
+      lastForcedAt = t;
+      prev = { ...cached, lastForcedAt: t };
+    } else if (force) {
+      lastForcedAt = t;
+      if (cached) prev = { ...cached, lastForcedAt: t };
+    }
+
+    return refresh(key, source, prev, lastForcedAt);
   }
 
   async function resolve(source, { force = false } = {}) {
@@ -111,15 +173,7 @@ export function createResolver(options = {}) {
     const pending = inFlight.get(key);
     if (pending) return pending;
 
-    const entry = cache.get(key);
-    const t = now();
-    if (entry && entry.expiresAt > t) {
-      const canForce = force && t - entry.lastForcedAt >= forceCooldownMs;
-      if (!canForce) return { ...entry.result };
-      entry.lastForcedAt = t;
-    }
-
-    const p = refresh(key, source);
+    const p = resolveKey(key, source, force === true);
     inFlight.set(key, p);
     try {
       return await p;

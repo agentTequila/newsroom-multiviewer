@@ -1,270 +1,532 @@
-// One tile controller owns one slot's stream lifecycle:
-// resolve the live video id, mount a player, watch its state, and retry.
+// One tile's live engine: resolve a channel's current live video, mount a clean
+// player, cover every non-playing state, follow stream restarts and self-heal.
+// The DOM elements and player factory are injected so the module stays testable.
 
-import { loadYouTubeApi, createPlayer } from './player.js';
-import { sourceKey } from './state.js';
+import { createPlayer as defaultCreatePlayer } from './player.js';
 
-export const TIMINGS = {
-  poll: 120_000,          // re-resolve the channel's current live video
-  offlineRetry: 60_000,   // channel is offline; try again
-  errorRetry: 60_000,     // lookup failed; try again
-  playerProblemRetry: 5_000, // player errored/ended; force a fresh resolve soon
-  badVideoRecheck: 30_000,   // resolved to a video we already know is broken
+const YT_ENDED = 0;
+const YT_PLAYING = 1;
+const YT_PAUSED = 2;
+const YT_BUFFERING = 3;
+
+export const TILE_TIMINGS = {
+  playerPollMs: 120_000,
+  retryMs: 60_000,
+  problemFirstMs: 5_000,
+  problemRepeatMs: 30_000,
+  pauseRecoverMs: 2_000,
+  visibilityStaleMs: 30_000,
+  flashMs: 5_000,
 };
 
-const DEFAULT_PLAYER_STATE = { ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 };
+function isFixed(snapshot) {
+  return !!snapshot && snapshot.source && snapshot.source.type === 'youtubeVideo';
+}
 
-export function createTileController(tileEl, { resolve }) {
-  const host = tileEl.querySelector('.tile-video');
-  const statusEl = tileEl.querySelector('.tile-status');
+function clockLabel(timestamp) {
+  const d = new Date(timestamp);
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return `${hh}:${mm}`;
+}
 
-  let destroyed = false;
-  let assignment = null;
-  let run = 0;       // bumps on every reset / destroy
-  let flowSeq = 0;   // bumps on every resolveFlow; latest call wins
+export function createTile(options) {
+  const {
+    tileEl,
+    playerHostEl,
+    coverEl,
+    statusEl,
+    detailEl,
+    flashEl,
+    now = Date.now,
+    resolveSource,
+    createPlayerImpl = defaultCreatePlayer,
+    getAutoUpdate,
+    getDocumentHidden = () => typeof document !== 'undefined' && document.hidden === true,
+    onStatus,
+    onRestart,
+  } = options;
 
+  let timings = { ...TILE_TIMINGS, ...(options.timings || {}) };
+  let autoUpdate = typeof getAutoUpdate === 'function' ? getAutoUpdate() !== false : true;
+
+  let snapshot = null;
+  let status = 'placeholder';
+  let label = defaultLabel('placeholder');
+  let videoId = null;
   let player = null;
-  let mountedVideoId = null;
-  let mountingVideoId = null;
-  let currentVideoId = null;
-
+  let playerSeq = 0;
+  let runToken = 0;
+  let timerId = null;
+  let pauseTimerId = null;
+  let flashTimerId = null;
   let badIds = new Set();
-  let mutedFlag = true;      // tiles start muted
-  let unmutedWanted = false;
+  let embedBlocked = false;
+  let lastResolveAt = 0;
+  let pendingRestartNotice = null;
+  let desiredAudio = { unmuted: false, volume: 100 };
 
-  let pollTimer = null;
-  let retryTimer = null;
-
-  function setStatus(state, text) {
-    statusEl.dataset.state = state;
-    statusEl.textContent = text;
-  }
-
-  function clearPoll() {
-    if (pollTimer) {
-      clearInterval(pollTimer);
-      pollTimer = null;
+  function defaultLabel(s) {
+    const fixed = isFixed(snapshot);
+    switch (s) {
+      case 'placeholder': return 'Select a channel';
+      case 'resolving': return 'Checking live stream…';
+      case 'loading': return 'Connecting…';
+      case 'playing': return '';
+      case 'offline':
+        return autoUpdate ? 'Channel is offline — retrying' : 'Channel is offline — Resync';
+      case 'error':
+        return autoUpdate
+          ? "Couldn't check live stream — retrying"
+          : "Couldn't load this stream — Resync";
+      case 'problem':
+        if (fixed) return 'Stream problem';
+        return autoUpdate ? 'Stream problem — retrying' : 'Stream stopped — Resync';
+      case 'ended': return 'Stream ended';
+      case 'unavailable': return "This stream can't be embedded";
+      default: return '';
     }
   }
 
-  function clearRetry() {
-    if (retryTimer) {
-      clearTimeout(retryTimer);
-      retryTimer = null;
+  function emit() {
+    if (typeof onStatus === 'function') {
+      try {
+        onStatus({ status, label, snapshot, videoId, tileEl });
+      } catch { /* UI callbacks must not break the tile */ }
     }
   }
 
-  function clearTimers() {
-    clearPoll();
-    clearRetry();
+  function paint() {
+    if (tileEl) tileEl.dataset.status = status;
+    if (statusEl) statusEl.textContent = label;
+    if (detailEl) detailEl.textContent = '';
+    if (coverEl) coverEl.hidden = status === 'playing';
+    emit();
   }
 
-  function stopPlayer() {
-    mountedVideoId = null;
-    mountingVideoId = null;
-    if (player) {
-      const p = player;
-      player = null;
-      try { p.destroy(); } catch { /* ignore */ }
+  function setStatus(next, labelOverride) {
+    status = next;
+    label = labelOverride !== undefined ? labelOverride : defaultLabel(next);
+    paint();
+  }
+
+  function refreshLabels() {
+    if (status === 'offline' || status === 'error' || status === 'problem') {
+      label = defaultLabel(status);
+      paint();
     }
   }
 
-  // At most one pending retry timer; a newer schedule replaces the old one.
-  function scheduleRetry(ms, fn) {
-    clearRetry();
-    retryTimer = setTimeout(() => {
-      retryTimer = null;
-      if (destroyed) return;
+  function cancelTimer() {
+    if (timerId !== null) {
+      clearTimeout(timerId);
+      timerId = null;
+    }
+  }
+
+  function cancelPauseTimer() {
+    if (pauseTimerId !== null) {
+      clearTimeout(pauseTimerId);
+      pauseTimerId = null;
+    }
+  }
+
+  function cancelFlash() {
+    if (flashTimerId !== null) {
+      clearTimeout(flashTimerId);
+      flashTimerId = null;
+    }
+    if (flashEl) flashEl.hidden = true;
+  }
+
+  function schedule(ms, fn) {
+    cancelTimer();
+    timerId = setTimeout(() => {
+      timerId = null;
       fn();
     }, ms);
   }
 
-  function startPoll() {
-    clearPoll();
-    pollTimer = setInterval(() => {
-      resolveFlow({ force: false });
-    }, TIMINGS.poll);
-  }
-
-  function applyMuted() {
-    if (!player) return;
-    if (mutedFlag) player.mute();
-    else player.unmute();
-  }
-
-  function playerProblem(videoId) {
-    badIds.add(videoId);
-    stopPlayer();
-    setStatus('error', 'Stream problem — retrying');
-    scheduleRetry(TIMINGS.playerProblemRetry, () => resolveFlow({ force: true }));
-  }
-
-  function handleStateChange(myRun, myPlayer, videoId, state) {
-    if (destroyed || myRun !== run || myPlayer !== player) return;
-    const PlayerState = window.YT?.PlayerState || DEFAULT_PLAYER_STATE;
-    if (state === PlayerState.PLAYING || state === PlayerState.BUFFERING) {
-      setStatus('playing', '');
-    } else if (state === PlayerState.ENDED) {
-      playerProblem(videoId);
+  function destroyPlayer() {
+    playerSeq++;
+    const p = player;
+    player = null;
+    if (p) {
+      try { p.destroy(); } catch { /* ignore */ }
     }
   }
 
-  function handleError(myRun, myPlayer, videoId, code) {
-    if (destroyed || myRun !== run || myPlayer !== player) return;
-    if (code === 101 || code === 150) {
-      stopPlayer();
-      setStatus('unavailable', "This stream can't be embedded");
-      clearTimers();
+  function applyAudio() {
+    if (!player) return;
+    if (desiredAudio.unmuted) {
+      player.unmute();
+      player.setVolume(desiredAudio.volume);
+    } else {
+      player.mute();
+    }
+  }
+
+  function showRestartFlash(at) {
+    if (!flashEl) return;
+    if (flashTimerId !== null) clearTimeout(flashTimerId);
+    flashEl.textContent = `Stream restarted — updated ${clockLabel(at)}`;
+    flashEl.hidden = false;
+    flashTimerId = setTimeout(() => {
+      flashTimerId = null;
+      if (flashEl) flashEl.hidden = true;
+    }, timings.flashMs);
+  }
+
+  function scheduleLivePoll() {
+    if (!autoUpdate) return;
+    schedule(timings.playerPollMs, () => {
+      runResolve({ force: false, reason: 'poll' });
+    });
+  }
+
+  function mountPlayer(id) {
+    const seq = ++playerSeq;
+    setStatus('loading');
+    const p = createPlayerImpl(playerHostEl, {
+      videoId: id,
+      onReady: () => {
+        if (seq !== playerSeq) return;
+        applyAudio();
+      },
+      onError: (code) => {
+        if (seq !== playerSeq) return;
+        handlePlayerError(code);
+      },
+      onStateChange: (state) => {
+        if (seq !== playerSeq) return;
+        handlePlayerState(state);
+      },
+    });
+    if (seq !== playerSeq) {
+      try { if (p && p.destroy) p.destroy(); } catch { /* ignore */ }
       return;
     }
-    playerProblem(videoId);
+    player = p;
+    applyAudio();
   }
 
-  async function resolveFlow({ force }) {
-    if (destroyed || !assignment) return;
-    const myRun = run;
-    const myAssignment = assignment;
-    const mySeq = ++flowSeq;
+  function handlePauseTimeout(seq) {
+    if (seq !== playerSeq) return;
+    if (!player || status === 'playing') return;
+    handleProblem(videoId);
+  }
 
-    const current = () =>
-      !destroyed && myRun === run && mySeq === flowSeq && assignment === myAssignment;
+  function handlePlayerState(state) {
+    if (state === YT_PLAYING) {
+      cancelPauseTimer();
+      const wasNotPlaying = status !== 'playing';
+      if (wasNotPlaying) {
+        setStatus('playing');
+      }
+      applyAudio();
+      if (pendingRestartNotice !== null) {
+        const at = pendingRestartNotice;
+        pendingRestartNotice = null;
+        showRestartFlash(at);
+        if (typeof onRestart === 'function') {
+          try { onRestart({ at, snapshot }); } catch { /* ignore */ }
+        }
+      }
+      return;
+    }
 
+    if (state === YT_PAUSED) {
+      if (getDocumentHidden()) return;
+      cancelPauseTimer();
+      setStatus('loading', 'Resuming stream…');
+      try { if (player) player.play(); } catch { /* ignore */ }
+      const seq = playerSeq;
+      pauseTimerId = setTimeout(() => {
+        pauseTimerId = null;
+        handlePauseTimeout(seq);
+      }, timings.pauseRecoverMs);
+      return;
+    }
+
+    if (state === YT_ENDED) {
+      cancelPauseTimer();
+      const endedId = videoId;
+      destroyPlayer();
+      videoId = null;
+      pendingRestartNotice = null;
+      cancelTimer();
+      if (isFixed(snapshot)) {
+        setStatus('ended');
+        return;
+      }
+      handleProblem(endedId);
+      return;
+    }
+
+    // Buffering / cued / unstarted: keep the cover up; never expose YouTube's
+    // own paused/ended chrome underneath.
+    if (status === 'playing') setStatus('loading');
+  }
+
+  function handleProblem(badId) {
+    if (badId) badIds.add(badId);
+    destroyPlayer();
+    videoId = null;
+    pendingRestartNotice = null;
+    cancelPauseTimer();
+    cancelTimer();
+    if (!snapshot) {
+      setStatus('placeholder');
+      return;
+    }
+    setStatus('problem');
+    if (isFixed(snapshot)) return;
+    if (autoUpdate) {
+      schedule(timings.problemFirstMs, () => {
+        runResolve({ force: true, reason: 'problem' });
+      });
+    }
+  }
+
+  function handlePlayerError(code) {
+    if (code === 101 || code === 150) {
+      embedBlocked = true;
+      destroyPlayer();
+      videoId = null;
+      pendingRestartNotice = null;
+      cancelPauseTimer();
+      cancelTimer();
+      setStatus('unavailable');
+      return;
+    }
+    if (isFixed(snapshot)) {
+      destroyPlayer();
+      videoId = null;
+      pendingRestartNotice = null;
+      cancelPauseTimer();
+      cancelTimer();
+      setStatus('problem');
+      return;
+    }
+    handleProblem(videoId);
+  }
+
+  async function runResolve({ force = false, reason = 'poll' } = {}) {
+    if (!snapshot) return;
+    const token = runToken;
+    cancelTimer();
+    lastResolveAt = now();
     let result;
     try {
-      result = await resolve(myAssignment.source, { force });
+      result = await resolveSource(snapshot, { force });
     } catch {
       result = { status: 'error' };
     }
-    if (!current()) return;
+    if (token !== runToken) return;
+    lastResolveAt = now();
+    if (!result || typeof result !== 'object') result = { status: 'error' };
 
-    if (result && result.status === 'live') {
-      const videoId = result.videoId;
+    if (result.status === 'live' && typeof result.videoId === 'string' && result.videoId) {
+      const newId = result.videoId;
 
-      if (badIds.has(videoId)) {
-        setStatus('error', 'Stream problem — retrying');
-        scheduleRetry(TIMINGS.badVideoRecheck, () => resolveFlow({ force: true }));
+      if (badIds.has(newId)) {
+        destroyPlayer();
+        videoId = null;
+        pendingRestartNotice = null;
+        setStatus('problem');
+        if (!isFixed(snapshot) && autoUpdate) {
+          schedule(timings.problemRepeatMs, () => {
+            runResolve({ force: true, reason: 'problem' });
+          });
+        }
         return;
       }
-      if ((player && mountedVideoId === videoId) || mountingVideoId === videoId) return;
 
-      stopPlayer();
-      currentVideoId = videoId;
-      mountingVideoId = videoId;
-      setStatus('loading', 'Connecting…');
+      const previousId = videoId;
+      const alreadyMounted = player !== null && previousId === newId;
+      if (!alreadyMounted) {
+        destroyPlayer();
+        videoId = newId;
+        pendingRestartNotice = previousId && previousId !== newId ? now() : null;
+        mountPlayer(newId);
+      }
+      if (!isFixed(snapshot)) scheduleLivePoll();
+      return;
+    }
 
-      let YT;
-      try {
-        YT = await loadYouTubeApi();
-      } catch {
-        if (!current()) return;
-        mountingVideoId = null;
-        setStatus('error', "Couldn't load this stream — retrying");
-        scheduleRetry(TIMINGS.errorRetry, () => resolveFlow({ force: false }));
+    if (result.status === 'live') {
+      // Invalid live result: treat as a lookup error.
+      result = { status: 'error' };
+    }
+
+    if (result.status === 'offline') {
+      if (isFixed(snapshot)) {
+        destroyPlayer();
+        videoId = null;
+        setStatus('offline');
         return;
       }
-      if (!current()) return;
-
-      let p;
-      try {
-        p = createPlayer(host, {
-          videoId,
-          onReady: () => {
-            if (destroyed || myRun !== run || p !== player) return;
-            if (unmutedWanted) p.unmute();
-            else p.mute();
-          },
-          onStateChange: (state) => handleStateChange(myRun, p, videoId, state),
-          onError: (code) => handleError(myRun, p, videoId, code),
+      destroyPlayer();
+      videoId = null;
+      pendingRestartNotice = null;
+      cancelPauseTimer();
+      setStatus('offline');
+      if (autoUpdate) {
+        schedule(timings.retryMs, () => {
+          runResolve({ force: false, reason: 'retry' });
         });
-      } catch {
-        if (!current()) return;
-        mountingVideoId = null;
-        setStatus('error', "Couldn't load this stream — retrying");
-        scheduleRetry(TIMINGS.errorRetry, () => resolveFlow({ force: false }));
-        return;
       }
-      // Guard: a newer flow may have started while createPlayer was running.
-      if (!current()) {
-        try { p.destroy(); } catch { /* ignore */ }
-        return;
-      }
-      mountingVideoId = null;
-      player = p;
-      mountedVideoId = videoId;
-      applyMuted();
       return;
     }
 
-    if (result && result.status === 'offline') {
-      stopPlayer();
-      currentVideoId = null;
-      setStatus('offline', 'Channel is offline — retrying');
-      scheduleRetry(TIMINGS.offlineRetry, () => resolveFlow({ force: false }));
+    // Lookup error / anything else.
+    if (player) {
+      // Keep playing through lookup failures; try again later.
+      if (!isFixed(snapshot) && autoUpdate) {
+        schedule(timings.retryMs, () => {
+          runResolve({ force: false, reason: 'retry' });
+        });
+      }
       return;
     }
-
-    // error (or anything unexpected)
-    if (player) return; // keep the mounted player; a forced retry may already be pending
-    setStatus('error', "Couldn't load this stream — retrying");
-    scheduleRetry(TIMINGS.errorRetry, () => resolveFlow({ force: false }));
+    setStatus('error');
+    if (!isFixed(snapshot) && autoUpdate) {
+      schedule(timings.retryMs, () => {
+        runResolve({ force: false, reason: 'retry' });
+      });
+    }
   }
 
-  function resetForAssignment(a) {
-    run++;
-    flowSeq++;
-    clearTimers();
-    stopPlayer();
+  function setChannel(nextSnapshot) {
+    runToken++;
+    cancelTimer();
+    cancelPauseTimer();
+    cancelFlash();
+    destroyPlayer();
+    videoId = null;
     badIds = new Set();
-    currentVideoId = null;
-    assignment = a;
-    unmutedWanted = !mutedFlag;
-  }
+    embedBlocked = false;
+    lastResolveAt = 0;
+    pendingRestartNotice = null;
+    snapshot = nextSnapshot ? { ...nextSnapshot, source: { ...nextSnapshot.source } } : null;
 
-  function setAssignment(a) {
-    if (destroyed) return;
-    if (a == null && assignment == null) return;
-    if (
-      a && assignment &&
-      a.channelId === assignment.channelId &&
-      sourceKey(a.source) === sourceKey(assignment.source)
-    ) {
+    if (!snapshot) {
+      setStatus('placeholder');
       return;
     }
-
-    resetForAssignment(a ?? null);
-
-    if (!a) {
-      setStatus('placeholder', 'Select a channel');
-      return;
-    }
-
-    startPoll();
-    resolveFlow({ force: false });
-  }
-
-  function setMuted(muted) {
-    mutedFlag = !!muted;
-    unmutedWanted = !mutedFlag;
-    applyMuted();
+    setStatus('resolving');
+    runResolve({ force: false, reason: 'assign' });
   }
 
   function resync() {
-    if (destroyed || !assignment) return;
-    const a = assignment;
-    resetForAssignment(a);
-    startPoll();
-    resolveFlow({ force: true });
+    if (!snapshot) return;
+    cancelTimer();
+    cancelPauseTimer();
+    cancelFlash();
+    badIds = new Set();
+    embedBlocked = false;
+    pendingRestartNotice = null;
+
+    // Keep an already-mounted player running while we re-check the source.
+    // Destroying first makes a working stream flicker/reload and turns any
+    // transient lookup failure into a broken tile.
+    if (player && videoId) {
+      runResolve({ force: true, reason: 'resync' });
+      return;
+    }
+
+    runToken++;
+    destroyPlayer();
+    videoId = null;
+    setStatus('resolving');
+    runResolve({ force: true, reason: 'resync' });
+  }
+
+  function setAudio({ unmuted = false, volume = 100 } = {}) {
+    desiredAudio = { unmuted: unmuted === true, volume: Math.max(0, Math.min(100, Math.round(Number(volume) || 0))) };
+    applyAudio();
+  }
+
+  function setAutoUpdate(on) {
+    const next = on !== false;
+    if (next === autoUpdate) return;
+    autoUpdate = next;
+
+    if (!autoUpdate) {
+      cancelTimer();
+      refreshLabels();
+      return;
+    }
+
+    // Turning auto-update back ON: re-arm labels and immediately check every
+    // visibly assigned channel tile once (non-forced).
+    refreshLabels();
+    if (!snapshot || embedBlocked) return;
+    if (isFixed(snapshot)) {
+      // Fixed videos never auto-loop; they stay terminal until Resync.
+      return;
+    }
+    if (status === 'placeholder') return;
+    runResolve({ force: false, reason: 'auto-on' });
+  }
+
+  function handleVisibility(visible) {
+    if (!snapshot) return;
+    if (!visible) return;
+
+    if (player && status !== 'playing' && !embedBlocked) {
+      try { player.play(); } catch { /* ignore */ }
+    }
+
+    if (
+      autoUpdate &&
+      !embedBlocked &&
+      !isFixed(snapshot) &&
+      status !== 'resolving' &&
+      status !== 'unavailable' &&
+      lastResolveAt > 0 &&
+      now() - lastResolveAt > timings.visibilityStaleMs
+    ) {
+      runResolve({ force: false, reason: 'visible' });
+    }
   }
 
   function destroy() {
-    if (destroyed) return;
-    destroyed = true;
-    run++;
-    flowSeq++;
-    clearTimers();
-    stopPlayer();
-    assignment = null;
+    runToken++;
+    cancelTimer();
+    cancelPauseTimer();
+    cancelFlash();
+    destroyPlayer();
+    snapshot = null;
+    videoId = null;
+    badIds = new Set();
+    embedBlocked = false;
+    pendingRestartNotice = null;
+    status = 'placeholder';
+    label = defaultLabel('placeholder');
+    if (tileEl) tileEl.dataset.status = 'placeholder';
+    if (coverEl) coverEl.hidden = false;
+    if (statusEl) statusEl.textContent = label;
+    if (detailEl) detailEl.textContent = '';
   }
 
-  return { setAssignment, resync, setMuted, destroy };
+  // Initial placeholder paint.
+  paint();
+
+  return {
+    setChannel,
+    resync,
+    setAudio,
+    setAutoUpdate,
+    handleVisibility,
+    destroy,
+    getStatus: () => status,
+    getLabel: () => label,
+    getVideoId: () => videoId,
+    getSnapshot: () => snapshot,
+    // Test seam: lets timing-sensitive checks advance without waiting minutes.
+    _setTimings(next) {
+      timings = { ...timings, ...next };
+    },
+  };
 }

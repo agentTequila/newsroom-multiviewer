@@ -55,6 +55,39 @@ export function parseYouTubeInput(text) {
 }
 
 /**
+ * Parse the author_url from a YouTube oEmbed response into a channel source.
+ * Returns {type:'youtubeChannel', channelId} | {type:'youtubeChannel', handle}
+ *       | null. Never throws.
+ */
+export function parseOEmbedAuthor(authorUrl) {
+  if (typeof authorUrl !== 'string') return null;
+  const source = parseYouTubeInput(authorUrl);
+  return source && source.type === 'youtubeChannel' ? source : null;
+}
+
+function isActuallyLive(html) {
+  if (!html.includes('"isLive":true')) return false;
+  // Scheduled premieres/upcoming streams and unavailable videos can include
+  // isLive:true in metadata while not being currently playable live streams.
+  // Trust playabilityStatus when present; fall back to the isLive marker only
+  // when no playability status is exposed.
+  const m = html.match(/"playabilityStatus"\s*:\s*\{.*?"status"\s*:\s*"([A-Z_]+)"/s);
+  if (m) {
+    const status = m[1];
+    if (status === 'OK') return true;
+    if (
+      status === 'LIVE_STREAM_OFFLINE' ||
+      status === 'UNPLAYABLE' ||
+      status === 'LOGIN_REQUIRED' ||
+      status === 'ERROR'
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
  * Interpret the HTML of a channel's /live page (or the page it resolves to).
  * Returns {status:'live', videoId, channelId} | {status:'offline', channelId}
  *       | {status:'unknown'}. channelId may be null.
@@ -68,7 +101,7 @@ export function parseLivePage(html) {
 
   const watch = canonical.match(/^https:\/\/www\.youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})(?:&|$)/);
   if (watch) {
-    if (html.includes('"isLive":true')) {
+    if (isActuallyLive(html)) {
       return { status: 'live', videoId: watch[1], channelId: watchChannelId };
     }
     return { status: 'offline', channelId: watchChannelId };
@@ -99,9 +132,31 @@ export function isValidSource(source) {
   return false;
 }
 
+/**
+ * Return a minimal clean copy of a valid source, or null when invalid.
+ * Extra fields are dropped; a valid channelId is preferred over a handle.
+ */
+export function normalizeSource(source) {
+  if (!isValidSource(source)) return null;
+  if (source.type === 'youtubeVideo') {
+    return { type: 'youtubeVideo', videoId: source.videoId };
+  }
+  if (typeof source.channelId === 'string' && CHANNEL_ID.test(source.channelId)) {
+    return { type: 'youtubeChannel', channelId: source.channelId };
+  }
+  return { type: 'youtubeChannel', handle: source.handle };
+}
+
 /** Stable cache key for a source. */
 export function sourceKey(source) {
   if (source.type === 'youtubeVideo') return `video:${source.videoId}`;
   if (typeof source.channelId === 'string' && source.channelId) return `channel:${source.channelId}`;
   return `handle:${source.handle}`;
+}
+
+/** True when both inputs are valid sources with the same identity. */
+export function sameSource(a, b) {
+  const na = normalizeSource(a);
+  const nb = normalizeSource(b);
+  return !!na && !!nb && sourceKey(na) === sourceKey(nb);
 }

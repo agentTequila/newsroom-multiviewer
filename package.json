@@ -1,18 +1,18 @@
 {
   "name": "newsroom-multiviewer",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Multiviewer for live news channels in a newsroom",
+  "description": "Public live TV wall for newsrooms, built on Cloudflare Pages",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "start": "node server.js",
+    "dev": "wrangler pages dev",
     "test": "node --test",
     "verify-catalog": "node scripts/verify-catalog.js"
   },
-  "dependencies": {
-    "express": "^5.3.0"
+  "devDependencies": {
+    "wrangler": "^4.177.0"
   }
 }
