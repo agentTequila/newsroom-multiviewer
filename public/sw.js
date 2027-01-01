@@ -1,5 +1,5 @@
 // Minimal service worker for installability + basic offline shell.
-const CACHE = 'newsroom-multiviewer-v2-shell-8';
+const CACHE = 'newsroom-multiviewer-v2-shell-9';
 const SHELL = [
   './',
   './index.html',

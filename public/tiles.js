@@ -186,6 +186,27 @@ export function createTile(options) {
     });
   }
 
+  function mountChannelEmbed(channelId) {
+    destroyPlayer();
+    videoId = null;
+    setStatus('loading');
+    const origin = (typeof window !== 'undefined' && window.location && window.location.origin) ? window.location.origin : '';
+    const src = 'https://www.youtube.com/embed/live_stream?channel=' + encodeURIComponent(channelId)
+      + '&autoplay=1&mute=1&controls=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&cc_load_policy=0&enablejsapi=1'
+      + (origin ? '&origin=' + encodeURIComponent(origin) : '');
+    const iframe = document.createElement('iframe');
+    iframe.src = src;
+    iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.title = snapshot ? (snapshot.name || 'Live stream') : 'Live stream';
+    iframe.style.width = '100%';
+    iframe.style.height = '100%';
+    iframe.style.border = '0';
+    iframe.onload = () => { setStatus('playing'); applyAudio(); setTimeout(() => applyAudio(), 1000); };
+    fallbackIframe = iframe;
+    playerHostEl.appendChild(iframe);
+  }
+
   function mountPlayer(id) {
     const seq = ++playerSeq;
     setStatus('loading');
@@ -382,7 +403,7 @@ export function createTile(options) {
       return;
     }
 
-    // Lookup error / anything else.
+        // Lookup error / anything else.
     if (player) {
       // Keep playing through lookup failures; try again later.
       if (!isFixed(snapshot) && autoUpdate) {
@@ -390,6 +411,12 @@ export function createTile(options) {
           runResolve({ force: false, reason: 'retry' });
         });
       }
+      return;
+    }
+    // Client-side fallback: load channel live embed directly (user IP) when server lookup fails.
+    if (snapshot && snapshot.source && snapshot.source.type === 'youtubeChannel' && snapshot.source.channelId) {
+      mountChannelEmbed(snapshot.source.channelId);
+      if (!isFixed(snapshot) && autoUpdate) schedule(timings.retryMs, () => { runResolve({ force: true, reason: 'retry' }); });
       return;
     }
     setStatus('error');

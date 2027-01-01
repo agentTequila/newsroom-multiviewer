@@ -75,11 +75,11 @@ export function createResolver(options = {}) {
 
   function extractVideoIdFromAny(html) {
     if (typeof html !== 'string') return null;
+    // Only trust strong signals. Generic "videoId" matches appear on consent/error pages.
     const patterns = [
       /<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})"/,
       /<meta property="og:url" content="https:\/\/www\.youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})"/,
-      /"videoId":"([A-Za-z0-9_-]{11})"/,
-      /[?&]v=([A-Za-z0-9_-]{11})/,
+      /"videoDetails":\{[^}]*"videoId":"([A-Za-z0-9_-]{11})"/,
     ];
     for (const p of patterns) {
       const m = html.match(p);
