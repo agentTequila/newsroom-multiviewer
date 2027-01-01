@@ -37,6 +37,7 @@ const REQUIRED_KEYS = ['id', 'name', 'country', 'categories', 'ranks', 'source']
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const COUNTRY = /^[A-Z]{2}$/;
 const CHANNEL_ID = /^UC[A-Za-z0-9_-]{22}$/;
+const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 
 const PRESETS = [
   { key: 'local', label: 'Local BD (Local News)', match: (c) => c.country === 'BD' && c.categories.includes('news') },
@@ -134,10 +135,16 @@ function validateEntry(entry, index) {
   }
 
   if (!isPlainObject(entry.source)) errors.push(`${label}: source must be an object`);
-  else {
+  else if (entry.source.type === 'youtubeVideo') {
     const keys = Object.keys(entry.source).sort().join(',');
-    if (keys !== 'channelId,type') errors.push(`${label}: source must be { type, channelId }`);
-    if (entry.source.type !== 'youtubeChannel') errors.push(`${label}: source.type must be "youtubeChannel"`);
+    if (keys !== 'type,videoId') errors.push(`${label}: fixed video source must be { type, videoId }`);
+    if (typeof entry.source.videoId !== 'string' || !VIDEO_ID.test(entry.source.videoId)) {
+      errors.push(`${label}: source.videoId must be an 11-character YouTube video ID`);
+    }
+  } else {
+    const keys = Object.keys(entry.source).sort().join(',');
+    if (keys !== 'channelId,type') errors.push(`${label}: source must be { type, channelId } or { type, videoId }`);
+    if (entry.source.type !== 'youtubeChannel') errors.push(`${label}: source.type must be "youtubeChannel" or "youtubeVideo"`);
     if (typeof entry.source.channelId !== 'string' || !CHANNEL_ID.test(entry.source.channelId)) {
       errors.push(`${label}: source.channelId must be a UC... YouTube channel ID`);
     }

@@ -1,5 +1,5 @@
 // Minimal service worker for installability + basic offline shell.
-const CACHE = 'newsroom-multiviewer-v2-shell-10';
+const CACHE = 'newsroom-multiviewer-v2-shell-11';
 const SHELL = [
   './',
   './index.html',
@@ -16,6 +16,7 @@ const SHELL = [
   './lib/state.js',
   './lib/status.js',
   './lib/storage.js',
+  './lib/tileControls.js',
   './lib/youtube.js',
   './data/channels.json'
 ];

@@ -14,6 +14,7 @@ const REQUIRED_KEYS = ['id', 'name', 'country', 'categories', 'ranks', 'source']
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const COUNTRY = /^[A-Z]{2}$/;
 const CHANNEL_ID = /^UC[A-Za-z0-9_-]{22}$/;
+const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 
 function isPlainObject(v) {
   return v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -106,13 +107,25 @@ test('every entry has a valid shape and only documented fields', () => {
       assert.equal(url.protocol, 'https:', `${label}: logo must use https`);
     }
 
-    // source: always an official YouTube channel ID.
+    // source: an official YouTube channel ID, or a curated fixed live video.
     assert.ok(isPlainObject(entry.source), `${label}: source must be an object`);
-    assert.deepEqual(Object.keys(entry.source).sort(), ['channelId', 'type'], `${label}: source fields`);
-    assert.equal(entry.source.type, 'youtubeChannel', `${label}: source.type`);
-    assert.equal(typeof entry.source.channelId, 'string', `${label}: source.channelId`);
-    assert.match(entry.source.channelId, CHANNEL_ID, `${label}: source.channelId`);
+    if (entry.source.type === 'youtubeVideo') {
+      assert.deepEqual(Object.keys(entry.source).sort(), ['type', 'videoId'], `${label}: source fields`);
+      assert.equal(typeof entry.source.videoId, 'string', `${label}: source.videoId`);
+      assert.match(entry.source.videoId, VIDEO_ID, `${label}: source.videoId`);
+    } else {
+      assert.deepEqual(Object.keys(entry.source).sort(), ['channelId', 'type'], `${label}: source fields`);
+      assert.equal(entry.source.type, 'youtubeChannel', `${label}: source.type`);
+      assert.equal(typeof entry.source.channelId, 'string', `${label}: source.channelId`);
+      assert.match(entry.source.channelId, CHANNEL_ID, `${label}: source.channelId`);
+    }
   }
+});
+
+test('Channel One News plays the configured Channel One live stream', () => {
+  const entry = channels.find((c) => c.id === 'channel-one-news');
+  assert.ok(entry, 'channel-one-news entry exists');
+  assert.deepEqual(entry.source, { type: 'youtubeVideo', videoId: 'KKNiokAsfk4' });
 });
 
 test('ids, names and YouTube channel IDs are unique', () => {
@@ -127,9 +140,11 @@ test('ids, names and YouTube channel IDs are unique', () => {
     assert.ok(!names.has(nameKey), `duplicate name: ${entry.name}`);
     names.add(nameKey);
 
-    const channelId = entry.source.channelId;
-    assert.ok(!channelIds.has(channelId), `duplicate channelId ${channelId} (${entry.id})`);
-    channelIds.add(channelId);
+    const channelId = entry.source.type === 'youtubeChannel' ? entry.source.channelId : null;
+    if (channelId) {
+      assert.ok(!channelIds.has(channelId), `duplicate channelId ${channelId} (${entry.id})`);
+      channelIds.add(channelId);
+    }
   }
 });
 

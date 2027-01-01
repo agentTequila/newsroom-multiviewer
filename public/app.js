@@ -8,6 +8,7 @@ import { encodeShare, decodeShare } from './lib/share.js';
 import { createStatusChecker } from './lib/status.js';
 import { PRESETS, buildSidebar, customList, countries, countryName, buildPreset } from './lib/catalog.js';
 import { parseYouTubeInput, isValidSource, sourceKey } from './lib/youtube.js';
+import { OVERLAY_IDLE_MS, TILE_CONTROLS, tileControlPresentation } from './lib/tileControls.js';
 import { createTile } from './tiles.js';
 
 // ---------------------------------------------------------------------------
@@ -176,6 +177,50 @@ async function apiVideoChannel(videoId) {
 // ---------------------------------------------------------------------------
 // Tiles (16 fixed slots; hidden slots keep assignments but lose their players)
 // ---------------------------------------------------------------------------
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const ICON_PATHS = {
+  soundOff: ['M11 5 6 9H3v6h3l5 4V5Z', 'm16 9 5 6', 'm21 9-5 6'],
+  soundOn: ['M11 5 6 9H3v6h3l5 4V5Z', 'M15.5 8.5a5 5 0 0 1 0 7', 'M18.5 5.5a9 9 0 0 1 0 13'],
+  resync: ['M20 11a8 8 0 0 0-14.9-3', 'M4 4v4h4', 'M4 13a8 8 0 0 0 14.9 3', 'M20 20v-4h-4'],
+  focus: ['M4 9V5a1 1 0 0 1 1-1h4', 'M20 9V5a1 1 0 0 0-1-1h-4', 'M4 15v4a1 1 0 0 0 1 1h4', 'M20 15v4a1 1 0 0 1-1 1h-4'],
+  expand: ['M8 3H3v5', 'M16 3h5v5', 'M8 21H3v-5', 'M16 21h5v-5'],
+  collapse: ['M3 8h5V3', 'M21 8h-5V3', 'M3 16h5v5', 'M21 16h-5v5'],
+  remove: ['M6 6l12 12', 'M18 6 6 18'],
+};
+
+function iconSvg(name) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.8');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  svg.dataset.icon = name;
+  for (const d of ICON_PATHS[name] || []) {
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', d);
+    svg.appendChild(path);
+  }
+  return svg;
+}
+
+function setControlView(tile, action, view) {
+  const btn = tile.buttons[action];
+  if (!btn || !view) return;
+  btn.title = view.title;
+  btn.setAttribute('aria-label', view.label);
+  if (view.pressed !== undefined) {
+    btn.setAttribute('aria-pressed', view.pressed ? 'true' : 'false');
+    btn.classList.toggle('is-on', view.pressed === true);
+  }
+  for (const [iconName, icon] of Object.entries(tile.btnIcons[action])) {
+    icon.hidden = iconName !== view.icon;
+  }
+}
+
 function buildTiles() {
   const grid = byId('grid');
   grid.replaceChildren();
@@ -188,43 +233,40 @@ function buildTiles() {
     const shieldEl = h('div', { class: 'tile-shield', attrs: { 'aria-hidden': 'true' } });
     const flashEl = h('div', { class: 'tile-flash', hidden: true });
     const nameEl = h('span', { class: 'tile-name' });
-    const listenBtn = h('button', {
-      class: 'tile-btn', type: 'button', dataset: { action: 'listen' }, text: 'Listen',
-      attrs: { title: 'Listen (M)', 'aria-label': 'Listen to this channel', 'aria-pressed': 'false' },
-    });
-    const resyncBtn = h('button', { class: 'tile-btn', type: 'button', dataset: { action: 'resync' }, text: 'Resync', attrs: { title: 'Resync this tile (R)' } });
-    const focusBtn = h('button', { class: 'tile-btn', type: 'button', dataset: { action: 'focus' }, text: 'Focus', attrs: { title: 'Make focus (F)' } });
-    const expandBtn = h('button', { class: 'tile-btn', type: 'button', dataset: { action: 'expand' }, text: 'Expand', attrs: { title: 'Expand or collapse (E)' } });
-    const removeBtn = h('button', { class: 'tile-btn', type: 'button', dataset: { action: 'remove' }, text: 'Remove', attrs: { title: 'Remove from this tile' } });
-    const volumeInput = h('input', { class: 'tile-volume-input', type: 'range', value: '100', attrs: { min: '0', max: '100', step: '1', 'aria-label': 'Volume' } });
-    const volumeWrap = h('label', { class: 'tile-volume', hidden: true, attrs: { title: 'Volume' } },
-      h('span', { class: 'sr-only', text: 'Volume' }), volumeInput);
+    const buttons = {};
+    const btnIcons = {};
+    for (const control of TILE_CONTROLS) {
+      const iconNames = control.activeIcon ? [control.icon, control.activeIcon] : [control.icon];
+      const icons = {};
+      for (const iconName of iconNames) { const icon = iconSvg(iconName); icons[iconName] = icon; }
+      btnIcons[control.action] = icons;
+      const attrs = { title: control.title, 'aria-label': control.title };
+      if (control.action === 'listen') attrs['aria-pressed'] = 'false';
+      buttons[control.action] = h('button', {
+        class: 'tile-btn', type: 'button', dataset: { action: control.action }, attrs,
+      }, iconNames.map((iconName) => icons[iconName]));
+    }
     const overlayEl = h('div', { class: 'tile-overlay' },
       h('div', { class: 'tile-overlay-top' },
         nameEl,
-        h('div', { class: 'tile-overlay-actions' }, listenBtn, volumeWrap, resyncBtn, focusBtn, expandBtn, removeBtn),
+        h('div', { class: 'tile-overlay-actions' }, TILE_CONTROLS.map((control) => buttons[control.action])),
       ));
     const root = h('div', {
       class: 'tile', hidden: true,
       dataset: { slot: String(i), status: 'placeholder' },
       attrs: { role: 'group', 'aria-label': `Tile ${i + 1}` },
     }, playerHostEl, shieldEl, coverEl, flashEl, overlayEl);
-    // Fade overlay after idle so it doesn't block the video; wake on interaction.
+    // Fade controls to 50% after idle so they stay out of the way; wake on interaction.
     let overlayIdleTimer = null;
     const wakeOverlay = () => {
       overlayEl.classList.remove('is-idle');
       if (overlayIdleTimer) clearTimeout(overlayIdleTimer);
-      overlayIdleTimer = setTimeout(() => { overlayEl.classList.add('is-idle'); }, 3000);
+      overlayIdleTimer = setTimeout(() => { overlayEl.classList.add('is-idle'); }, OVERLAY_IDLE_MS);
     };
     root.addEventListener('pointermove', wakeOverlay);
     root.addEventListener('pointerdown', wakeOverlay);
     root.addEventListener('focusin', wakeOverlay);
     root.addEventListener('keydown', wakeOverlay);
-    root.addEventListener('mouseleave', () => {
-      if (overlayIdleTimer) clearTimeout(overlayIdleTimer);
-      overlayIdleTimer = null;
-      overlayEl.classList.remove('is-idle');
-    });
     wakeOverlay();
     grid.appendChild(root);
 
@@ -234,7 +276,7 @@ function buildTiles() {
       getAutoUpdate: () => store.autoUpdate,
       getQuality: () => store.quality || 'auto',
     });
-    tiles.push({ root, playerHostEl, coverEl, statusEl, detailEl, flashEl, nameEl, listenBtn, resyncBtn, focusBtn, expandBtn, removeBtn, volumeWrap, volumeInput, overlayEl, ctrl });
+    tiles.push({ root, playerHostEl, coverEl, statusEl, detailEl, flashEl, nameEl, buttons, btnIcons, focusBtn: buttons.focus, overlayEl, ctrl });
   }
 }
 
@@ -566,7 +608,7 @@ function syncWall() {
         tile.ctrl.setChannel(snapshot);
         prev.key = key;
       }
-      tile.ctrl.setAudio({ unmuted: cur.unmuted === i, volume: store.volume });
+      tile.ctrl.setAudio({ unmuted: cur.unmuted === i, volume: 100 });
     } else if (prev.visible) {
       tile.ctrl.setChannel(null);
       prev.key = null;
@@ -585,16 +627,16 @@ function syncWall() {
     tile.overlayEl.hidden = !snapshot;
     tile.nameEl.textContent = snapshot ? snapshot.name : '';
     const unmutedHere = visible && cur.unmuted === i;
-    tile.listenBtn.classList.toggle('is-on', unmutedHere);
-    tile.listenBtn.setAttribute('aria-pressed', unmutedHere ? 'true' : 'false');
-    tile.volumeWrap.hidden = !(unmutedHere && snapshot);
-    tile.volumeInput.value = String(store.volume);
-    tile.volumeInput.setAttribute('aria-label', snapshot ? `Volume for ${snapshot.name}` : 'Volume');
     const isFocusZero = def.group === 'Focus' && i === 0;
+    for (const control of TILE_CONTROLS) {
+      setControlView(tile, control.action, tileControlPresentation(control.action, {
+        unmuted: unmutedHere,
+        expanded: cur.expanded === i,
+      }));
+    }
     tile.focusBtn.hidden = !(snapshot && canMakeFocus(def.id, i) && !isFocusZero);
-    tile.expandBtn.textContent = cur.expanded === i ? 'Collapse' : 'Expand';
-    tile.resyncBtn.disabled = !snapshot;
-    tile.removeBtn.disabled = !snapshot;
+    tile.buttons.resync.disabled = !snapshot;
+    tile.buttons.remove.disabled = !snapshot;
   }
 }
 
@@ -1393,17 +1435,11 @@ function initEvents() {
     selectSlot(slot);
   });
   byId('grid').addEventListener('dblclick', (e) => {
-    if (!(e.target instanceof Element) || e.target.closest('button, input, label')) return;
+    if (!(e.target instanceof Element) || e.target.closest('button')) return;
     const tileEl = e.target.closest('.tile');
     if (!tileEl) return;
     const slot = Number(tileEl.dataset.slot);
     if (slot < visibleSlotCount() && store.current.slots[slot]) dispatch({ type: 'toggleExpand', slot });
-  });
-  byId('grid').addEventListener('input', (e) => {
-    const target = e.target;
-    if (!(target instanceof HTMLInputElement) || !target.classList.contains('tile-volume-input')) return;
-    const value = Math.max(0, Math.min(100, Math.round(Number(target.value) || 0)));
-    dispatch({ type: 'setVolume', volume: value });
   });
   byId('grid').addEventListener('dragstart', (e) => {
     if (!(e.target instanceof Element)) return;

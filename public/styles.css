@@ -329,7 +329,6 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
   line-height: 1.2;
   color: var(--muted);
 }
-.header-credit-label { white-space: nowrap; color: var(--muted); }
 .header-credit-link {
   display: inline-flex;
   flex-direction: column;
@@ -343,13 +342,11 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 .header-credit-link strong { font-size: 12px; font-weight: 700; }
 .header-credit-link span { color: var(--muted); white-space: nowrap; }
 @media (max-width: 900px) {
-  .header-credit-label { display: none; }
   .header-credit-link span { display: none; }
 }
 @media (max-width: 700px) {
   .header-credit { gap: 4px; padding-left: 4px; }
   .header-credit-link span { display:none; }
-  .header-credit-label { display:none; }
   .header-credit-link strong { font-size: 11px; }
 }
 .quality-control { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
@@ -764,13 +761,12 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 .tile.is-selected .tile-overlay,
 .tile:focus-within .tile-overlay,
 .tile.is-unmuted .tile-overlay { opacity: 1; pointer-events: auto; }
-/* After a few seconds of no interaction, fade controls so video shows through. */
+/* After 3 seconds of no interaction, fade controls to 50% so video shows through. */
 .tile:hover .tile-overlay.is-idle,
 .tile.is-selected .tile-overlay.is-idle,
 .tile:focus-within .tile-overlay.is-idle,
-.tile.is-unmuted .tile-overlay.is-idle { opacity: 0.45; }
-.tile .tile-overlay.is-idle:hover,
-.tile .tile-overlay.is-idle:focus-within { opacity: 1; }
+.tile.is-unmuted .tile-overlay.is-idle { opacity: 0.5; }
+.tile .tile-overlay.is-idle:has(:focus-visible) { opacity: 1; }
 
 .tile-overlay-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-width: 0; }
 .tile-name {
@@ -788,57 +784,38 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 }
 .tile-overlay-actions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 4px;
+  gap: 2px;
   margin-left: auto;
   flex-shrink: 0;
   max-width: 100%;
 }
 .tile-btn {
-  height: 22px;
-  padding: 0 6px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 0;
   border-radius: 6px;
-  background: rgba(10, 14, 20, 0.72);
-  color: #e6edf5;
-  font-size: 10.5px;
-  font-weight: 600;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.92);
   line-height: 1;
-  white-space: nowrap;
-  backdrop-filter: blur(4px);
+  transition: color 120ms ease, transform 120ms ease;
 }
-.tile-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
-.tile-btn.is-on, .tile-btn[aria-pressed="true"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
+.tile-btn svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
 }
-.tile-btn[data-action="remove"]:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); }
-
-.tile-volume {
-  display: inline-flex;
-  align-items: center;
-  height: 22px;
-  padding: 0 4px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 6px;
-  background: rgba(10, 14, 20, 0.72);
-  backdrop-filter: blur(4px);
-}
-.tile-volume-input {
-  width: 84px;
-  height: 22px;
-  margin: 0;
-  accent-color: var(--accent);
-  cursor: grab;
-  touch-action: none;
-}
-.tile-volume-input:active { cursor: grabbing; }
+.tile-btn:hover:not(:disabled) { color: var(--accent); }
+.tile-btn:active:not(:disabled) { transform: scale(0.92); }
+.tile-btn.is-on, .tile-btn[aria-pressed="true"] { color: #7dd3fc; }
+.tile-btn[data-action="remove"]:hover:not(:disabled) { color: var(--danger); }
 
 /* Expanded (solo) view */
 .grid[data-expanded] .tile { display: none; }
@@ -962,8 +939,7 @@ kbd {
   .grid { gap: 3px; }
   .tile { border-radius: 7px; }
   .tile-overlay { padding: 6px 6px 16px; }
-  .tile-btn { height: 24px; padding: 0 6px; font-size: 11px; }
-  .tile-volume-input { width: 56px; }
+  .tile-btn { width: 24px; height: 24px; }
   .layout-option .mini { width: 38px; height: 24px; }
   .shortcut-table th { width: 46%; }
 }

@@ -57,7 +57,7 @@ After deploy, verify the hard gate:
 
 ## Catalogue
 
-Built-in channels live in `public/data/channels.json` (version 2). Each entry has `id`, `name`, optional `nameBn`/`aliases`, `country`, `categories`, `ranks`, optional `logo`, and a YouTube `source` (`channelId` preferred). After edits run:
+Built-in channels live in `public/data/channels.json` (version 2). Each entry has `id`, `name`, optional `nameBn`/`aliases`, `country`, `categories`, `ranks`, optional `logo`, and a YouTube `source` (`youtubeChannel` with a `channelId`, or `youtubeVideo` for a curated fixed live stream). After edits run:
 
 ```bash
 npm run verify-catalog
