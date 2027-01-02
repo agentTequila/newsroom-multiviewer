@@ -178,28 +178,57 @@ export function createTile(options) {
     }
   }
 
-  function syncLiveEdge({ force = false } = {}) {
-    if (!player) return;
+  function liveEdgeSnapshot() {
+    if (!player) return null;
     let data = null;
     try {
       data = typeof player.getVideoData === 'function' ? player.getVideoData() : null;
     } catch {
-      return;
+      return null;
     }
-    if (!data || data.isLive !== true) return;
-    let duration;
-    let current;
+    if (!data || data.isLive !== true) return null;
+    let progress = null;
     try {
-      duration = Number(typeof player.getDuration === 'function' ? player.getDuration() : NaN);
-      current = Number(typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : NaN);
+      progress = typeof player.getProgressState === 'function' ? player.getProgressState() : null;
     } catch {
-      return;
+      progress = null;
     }
-    if (!Number.isFinite(duration) || !Number.isFinite(current) || duration <= 0) return;
-    if (duration - current <= timings.liveEdgeToleranceSec) return;
+    let liveEdge = NaN;
+    let current = NaN;
+    if (progress && typeof progress === 'object') {
+      const end = Number(progress.seekableEnd);
+      const progressCurrent = Number(progress.current);
+      if (Number.isFinite(end) && end > 0) {
+        liveEdge = end;
+        if (Number.isFinite(progressCurrent) && progressCurrent > 0) current = progressCurrent;
+      }
+    }
+    if (!Number.isFinite(current)) {
+      try {
+        current = Number(typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : NaN);
+      } catch {
+        return null;
+      }
+    }
+    if (!Number.isFinite(liveEdge)) {
+      try {
+        liveEdge = Number(typeof player.getDuration === 'function' ? player.getDuration() : NaN);
+      } catch {
+        return null;
+      }
+    }
+    if (!Number.isFinite(liveEdge) || !Number.isFinite(current) || liveEdge <= 0) return null;
+    return { liveEdge, gap: liveEdge - current };
+  }
+
+  function syncLiveEdge({ force = false } = {}) {
+    if (!player) return;
+    const edge = liveEdgeSnapshot();
+    if (!edge) return;
+    if (edge.gap <= timings.liveEdgeToleranceSec) return;
     if (!force && liveEdgeSeeked) return;
     liveEdgeSeeked = true;
-    try { player.seekTo(duration, true); } catch { /* ignore */ }
+    try { player.seekTo(edge.liveEdge, true); } catch { /* ignore */ }
   }
 
   function showRestartFlash(at) {

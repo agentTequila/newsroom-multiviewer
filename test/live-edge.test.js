@@ -7,7 +7,7 @@ function tick() {
 }
 
 function makeHarness(initialState = {}) {
-  const state = { isLive: true, duration: 1000, currentTime: 995, ...initialState };
+  const state = { isLive: true, duration: 1000, currentTime: 995, progress: null, ...initialState };
   const calls = { seekTo: [], mute: 0, unmute: 0, setVolume: [], play: 0, paused: false, destroyed: false };
   const player = {
     mute() { calls.mute++; },
@@ -18,6 +18,7 @@ function makeHarness(initialState = {}) {
     getVideoData() { return { isLive: state.isLive }; },
     getDuration() { return state.duration; },
     getCurrentTime() { return state.currentTime; },
+    getProgressState() { return state.progress; },
     seekTo(seconds, allowSeekAhead) { calls.seekTo.push([seconds, allowSeekAhead]); },
     destroy() { calls.destroyed = true; },
   };
@@ -58,6 +59,36 @@ test('live player resumes behind the live edge and jumps to live on playing', as
 
 test('live player already near the live edge is not re-seeked', async () => {
   const h = makeHarness({ isLive: true, duration: 1000, currentTime: 980 });
+  h.ctrl.setChannel(FIXED_SNAPSHOT);
+  await tick();
+
+  h.created[0].options.onStateChange(1);
+
+  assert.deepEqual(h.calls.seekTo, []);
+});
+
+test('a behind-live player jumps to the progressState live edge instead of getDuration', async () => {
+  const h = makeHarness({
+    isLive: true,
+    duration: 4600,
+    currentTime: 1000,
+    progress: { seekableEnd: 5000, current: 1000, isAtLiveHead: false },
+  });
+  h.ctrl.setChannel(FIXED_SNAPSHOT);
+  await tick();
+
+  h.created[0].options.onStateChange(1);
+
+  assert.deepEqual(h.calls.seekTo, [[5000, true]]);
+});
+
+test('a live player at the live head is not seeked when getDuration is an hour ahead', async () => {
+  const h = makeHarness({
+    isLive: true,
+    duration: 8595,
+    currentTime: 4995,
+    progress: { seekableEnd: 5000, current: 4995, isAtLiveHead: true },
+  });
   h.ctrl.setChannel(FIXED_SNAPSHOT);
   await tick();
 

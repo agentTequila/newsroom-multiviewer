@@ -65,6 +65,38 @@ export function createPlayer(hostEl, { videoId, quality = 'auto', onReady, onErr
   let player = null;
   let ready = false;
   let currentQuality = quality;
+  let lastProgressState = null;
+  let messageTarget = null;
+
+  const handleWindowMessage = (event) => {
+    if (!messageTarget || event.source !== messageTarget) return;
+    let data = event.data;
+    if (typeof data === 'string') {
+      try { data = JSON.parse(data); } catch { return; }
+    }
+    if (!data || data.event !== 'infoDelivery' || !data.info) return;
+    const progress = data.info.progressState;
+    if (progress && typeof progress === 'object') lastProgressState = progress;
+  };
+
+  const detachProgressListener = () => {
+    if (messageTarget && typeof window !== 'undefined') {
+      window.removeEventListener('message', handleWindowMessage);
+    }
+    messageTarget = null;
+  };
+
+  const attachProgressListener = (p) => {
+    if (!p || typeof window === 'undefined' || typeof p.getIframe !== 'function') return;
+    try {
+      const iframe = p.getIframe();
+      const target = iframe && iframe.contentWindow;
+      if (!target || target === messageTarget) return;
+      detachProgressListener();
+      messageTarget = target;
+      window.addEventListener('message', handleWindowMessage);
+    } catch { /* ignore */ }
+  };
 
   const applyQuality = () => {
     const ytq = qualityToYt(currentQuality);
@@ -81,6 +113,7 @@ export function createPlayer(hostEl, { videoId, quality = 'auto', onReady, onErr
       if (destroyed) return;
       ready = true;
       player = e && e.target ? e.target : player;
+      attachProgressListener(player);
       applyQuality();
       try { if (typeof onReady === 'function') onReady(player); } catch {}
     },
@@ -117,6 +150,7 @@ export function createPlayer(hostEl, { videoId, quality = 'auto', onReady, onErr
           },
           events,
         });
+        attachProgressListener(player);
       } catch {
         if (typeof onError === 'function') onError(2);
       }
@@ -153,12 +187,17 @@ export function createPlayer(hostEl, { videoId, quality = 'auto', onReady, onErr
     getVideoData() {
       return call('getVideoData');
     },
+    getProgressState() {
+      return lastProgressState;
+    },
     seekTo(seconds, allowSeekAhead = true) {
       call('seekTo', seconds, allowSeekAhead);
     },
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      detachProgressListener();
+      lastProgressState = null;
       const p = player;
       player = null;
       ready = false;
