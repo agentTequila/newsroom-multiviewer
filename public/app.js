@@ -80,6 +80,7 @@ let wallNoticeTimer = null;
 let dragPayload = null;
 let dragHoverTile = null;
 let sidebarDotTimer = null;
+let sidebarStatusTimer = null;
 let toastTimer = null;
 let storageWarned = false;
 let tiles = [];
@@ -417,6 +418,7 @@ function updateDotsForSource(source) {
     if (dot.dataset.statusKey !== key) continue;
     dot.className = `status-dot ${cls}`;
     dot.title = title;
+    dot.setAttribute('aria-label', title);
   }
 }
 
@@ -435,15 +437,19 @@ function makeLogo(entry) {
 }
 
 function makeStatusDot(source) {
+  const title = statusTitleFor(source);
   return h('span', {
     class: `status-dot ${statusClassFor(source)}`,
     dataset: { statusKey: sourceKey(source) },
-    attrs: { title: statusTitleFor(source), 'aria-hidden': 'true' },
+    attrs: { title, role: 'img', 'aria-label': title },
   });
 }
 
 function makeOnWallMark() {
-  return h('span', { class: 'on-wall', attrs: { title: 'On this wall', 'aria-label': 'On this wall' } });
+  return h('span', {
+    class: 'on-wall',
+    attrs: { title: 'On this wall', role: 'img', 'aria-label': 'On this wall' },
+  });
 }
 
 function makeBuiltinRow(entry) {
@@ -514,7 +520,19 @@ function renderSidebar() {
 
   const custom = customList(store.custom, sidebar.query);
   byId('custom-list').replaceChildren(...custom.map(makeCustomRow));
-  byId('custom-empty').hidden = store.custom.length !== 0;
+  const customEmpty = byId('custom-empty');
+  if (store.custom.length === 0) {
+    customEmpty.textContent = 'No custom links yet. Add any YouTube channel or live video; it stays in this browser.';
+    customEmpty.hidden = false;
+  } else if (custom.length === 0) {
+    const query = sidebar.query.trim();
+    customEmpty.textContent = query
+      ? `No custom links match “${query}”.`
+      : 'No custom links match the current search.';
+    customEmpty.hidden = false;
+  } else {
+    customEmpty.hidden = true;
+  }
 
   renderSidebarControls();
   scheduleVisibleChecks();
@@ -531,6 +549,7 @@ function syncSidebarVisibility() {
   byId('wall').classList.toggle('sidebar-collapsed', store.ui.collapsed);
   byId('sidebar-backdrop').hidden = !(screen === 'wall' && isNarrow() && !store.ui.collapsed);
   byId('sidebar-toggle-btn').setAttribute('aria-expanded', store.ui.collapsed ? 'false' : 'true');
+  if (screen === 'wall' && !store.ui.collapsed) scheduleVisibleChecks();
 }
 
 // ---------------------------------------------------------------------------
@@ -557,11 +576,27 @@ function runVisibleChecks() {
     pending.push(entry);
     if (pending.length >= 12) break;
   }
-  for (const entry of pending) {
+  if (pending.length === 0) return;
+  const jobs = pending.map((entry) =>
     Promise.resolve(statusChecker.check(entry.source))
       .then(() => updateDotsForSource(entry.source))
-      .catch(() => {});
-  }
+      .catch(() => {}),
+  );
+  // Check the next batch once this one settles so tall sidebars do not stop
+  // after the first 12 visible rows. Fresh rows are skipped on the next pass.
+  Promise.all(jobs).then(() => {
+    if (screen === 'wall' && !store.ui.collapsed) scheduleVisibleChecks();
+  }).catch(() => {});
+}
+
+function startSidebarStatusTimer() {
+  if (sidebarStatusTimer !== null) return;
+  // TTLs expire (errors after 20 s, offline after 60 s, live after 3 min).
+  // A lightweight pass lets dots recover without requiring scroll/filter input.
+  sidebarStatusTimer = setInterval(() => {
+    if (screen !== 'wall' || store.ui.collapsed || document.hidden) return;
+    scheduleVisibleChecks();
+  }, 30_000);
 }
 
 // ---------------------------------------------------------------------------
@@ -1241,6 +1276,11 @@ function handleGlobalKeydown(e) {
     if (!byId('layout-popover').hidden) { closePopover(); return; }
     if (dragPayload) { endDrag(); return; }
     if (document.fullscreenElement) return; // browser exits fullscreen first
+    if (screen === 'wall' && isNarrow() && !store.ui.collapsed) {
+      e.preventDefault();
+      toggleSidebar();
+      return;
+    }
     if (screen === 'wall' && store.current.expanded !== null) {
       e.preventDefault();
       dispatch({ type: 'toggleExpand', slot: store.current.expanded });
@@ -1490,6 +1530,7 @@ function initEvents() {
     for (let i = 0; i < visibleSlotCount(); i++) {
       if (store.current.slots[i]) tiles[i].ctrl.handleVisibility(visible);
     }
+    if (visible && !store.ui.collapsed) scheduleVisibleChecks();
   });
 }
 
@@ -1522,7 +1563,6 @@ function handleSidebarClick(e) {
     const ok = window.confirm(`Delete custom link "${entry.name}"? It will be removed from this wall and all saved walls.`);
     if (!ok) return;
     dispatch({ type: 'deleteCustom', id: entry.id }, { sidebar: true });
-    closeSidebarAfterPick();
     return;
   }
   handleRowActivate(row);
@@ -1696,6 +1736,7 @@ function boot() {
     checkLive: (source) => apiLive(source, { force: false }),
     concurrency: 3,
   });
+  startSidebarStatusTimer();
 
   loadSharedFromHash();
   autoDefaultPending = !hasAssigned() && store.walls.length === 0 && !sharedWall

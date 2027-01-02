@@ -119,6 +119,24 @@ export function parseLivePage(html) {
   return { status: 'unknown' };
 }
 
+/**
+ * Interpret the JSON response from YouTube's innertube player endpoint.
+ * Returns 'live' | 'offline' | 'unknown'. The player endpoint can return
+ * UNPLAYABLE without a browser PoToken while still exposing videoDetails, so
+ * the authoritative live signal here is videoDetails.isLive/isUpcoming.
+ */
+export function parsePlayerLive(data, videoId = null) {
+  if (!data || typeof data !== 'object') return 'unknown';
+  const details = data.videoDetails;
+  if (details && (!videoId || details.videoId === videoId)) {
+    if (details.isLive === true) return 'live';
+    if (details.isUpcoming === true || details.isLive === false) return 'offline';
+  }
+  const status = data.playabilityStatus && data.playabilityStatus.status;
+  if (status === 'LIVE_STREAM_OFFLINE') return 'offline';
+  return 'unknown';
+}
+
 /** Validate a source object received from a client or data file. */
 export function isValidSource(source) {
   if (!source || typeof source !== 'object') return false;

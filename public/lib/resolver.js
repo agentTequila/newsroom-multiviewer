@@ -1,7 +1,7 @@
 // Resolves a YouTube channel source to its current live video ID,
 // with an async cache adapter, stale-on-error fallback, and force rate limit.
 
-import { parseLivePage, sourceKey } from './youtube.js';
+import { parseLivePage, parsePlayerLive, sourceKey } from './youtube.js';
 
 const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
@@ -10,6 +10,14 @@ const HEADERS = {
   'accept-language': 'en-US,en;q=0.9',
 };
 const LOOKUP_FAILED = 'YouTube lookup failed';
+// Public web client key used by youtube.com itself. The innertube resolve_url
+// endpoint is not bot-gated like the channel /live HTML page is from edge IPs.
+const INNERTUBE_KEY = 'AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8';
+const INNERTUBE_CLIENT_VERSION = '2.20261222.00.00';
+const INNERTUBE_RESOLVE_URL =
+  `https://www.youtube.com/youtubei/v1/navigation/resolve_url?key=${INNERTUBE_KEY}`;
+const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
+const CHANNEL_ID = /^UC[A-Za-z0-9_-]{22}$/;
 
 export const RESOLVER_DEFAULTS = {
   ttl: { live: 180_000, offline: 60_000, error: 20_000 },
@@ -49,6 +57,7 @@ export function createResolver(options = {}) {
   const staleMs = options.staleMs ?? RESOLVER_DEFAULTS.staleMs;
   const forceCooldownMs = options.forceCooldownMs ?? RESOLVER_DEFAULTS.forceCooldownMs;
   const fetchTimeoutMs = options.fetchTimeoutMs ?? RESOLVER_DEFAULTS.fetchTimeoutMs;
+  const verifyInnertubeLive = options.verifyInnertubeLive !== false;
   const cache = options.cache || memoryCache();
   // Shared cache retention is the stale window so lastSuccess survives TTL expiry.
   const cacheTtlSeconds = Math.max(1, Math.ceil(staleMs / 1000));
@@ -98,25 +107,95 @@ export function createResolver(options = {}) {
     return await res.text();
   }
 
+  async function postInnertube(apiPath, payload) {
+    const url = `https://www.youtube.com/youtubei/v1/${apiPath}?key=${INNERTUBE_KEY}`;
+    const res = await fetchImpl(url, {
+      method: 'POST',
+      headers: { ...HEADERS, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        context: {
+          client: {
+            clientName: 'WEB',
+            clientVersion: INNERTUBE_CLIENT_VERSION,
+            hl: 'en',
+            gl: 'BD',
+          },
+        },
+        ...payload,
+      }),
+      signal: AbortSignal.timeout(fetchTimeoutMs),
+    });
+    if (!res.ok) throw new Error(`YouTube returned ${res.status}`);
+    try {
+      return JSON.parse(await res.text());
+    } catch {
+      throw new Error('Invalid YouTube response');
+    }
+  }
+
+  async function verifyInnertubeVideo(videoId) {
+    const data = await postInnertube('player', {
+      videoId,
+      contentCheckOk: true,
+      racyCheckOk: true,
+    });
+    return parsePlayerLive(data, videoId);
+  }
+
+  async function resolveViaInnertube(pageUrl) {
+    const data = await postInnertube('navigation/resolve_url', { url: pageUrl });
+    const endpoint = data && typeof data === 'object' ? data.endpoint : null;
+    if (!endpoint || typeof endpoint !== 'object') {
+      throw new Error('Unrecognised YouTube response');
+    }
+    const videoId = endpoint.watchEndpoint && endpoint.watchEndpoint.videoId;
+    if (typeof videoId === 'string' && VIDEO_ID.test(videoId)) {
+      if (verifyInnertubeLive) {
+        const liveState = await verifyInnertubeVideo(videoId);
+        if (liveState === 'offline') return { status: 'offline' };
+        if (liveState !== 'live') return { status: 'unknown' };
+      }
+      return { status: 'live', videoId };
+    }
+    const browseId = endpoint.browseEndpoint && endpoint.browseEndpoint.browseId;
+    if (typeof browseId === 'string' && CHANNEL_ID.test(browseId)) {
+      return { status: 'offline', channelId: browseId };
+    }
+    return { status: 'unknown' };
+  }
+
   async function lookup(source) {
-    let url;
     let channelId = source.type === 'youtubeChannel' ? (source.channelId || null) : null;
+    let handlePath = null;
     if (source.type === 'youtubeChannel' && source.handle) {
       const known = handleToChannel.get(source.handle);
-      const handlePath = source.handle.startsWith('/') ? source.handle : `/${source.handle}`;
-      url = known
-        ? `https://www.youtube.com/channel/${known}/live?hl=en&gl=BD`
-        : `https://www.youtube.com${handlePath}/live?hl=en&gl=BD`;
+      handlePath = source.handle.startsWith('/') ? source.handle : `/${source.handle}`;
       if (known) channelId = known;
-    } else {
-      url = `https://www.youtube.com/channel/${source.channelId}/live?hl=en&gl=BD`;
+    }
+    const path = channelId ? `/channel/${channelId}/live` : `${handlePath}/live`;
+    const pageUrl = `https://www.youtube.com${path}`;
+
+    // Primary: structured innertube route resolution. Works from Cloudflare's
+    // edge where YouTube serves a bot/consent page instead of the live HTML.
+    let apiErr = null;
+    try {
+      const outcome = await resolveViaInnertube(pageUrl);
+      if (outcome.status === 'live') {
+        return { status: 'live', videoId: outcome.videoId };
+      }
+      if (outcome.status === 'offline') {
+        if (source.handle && outcome.channelId) handleToChannel.set(source.handle, outcome.channelId);
+        return { status: 'offline' };
+      }
+    } catch (err) {
+      apiErr = err;
     }
 
-    let primaryErr = null;
-    let parsed = null;
+    // Fallback: scrape the canonical /live page when innertube is unavailable.
+    let htmlErr = null;
     try {
-      const html = await fetchText(url);
-      parsed = parseLivePage(html);
+      const html = await fetchText(`${pageUrl}?hl=en&gl=BD`);
+      const parsed = parseLivePage(html);
       if (parsed.status === 'live') {
         if (source.handle && parsed.channelId) handleToChannel.set(source.handle, parsed.channelId);
         return { status: 'live', videoId: parsed.videoId };
@@ -125,28 +204,13 @@ export function createResolver(options = {}) {
         if (source.handle && parsed.channelId) handleToChannel.set(source.handle, parsed.channelId);
         return { status: 'offline' };
       }
-      // Unknown/consent page: remember channelId if found, try embed fallback below.
-      channelId = channelId || parsed.channelId || null;
-      if (source.handle && parsed.channelId) handleToChannel.set(source.handle, parsed.channelId);
       const directVid = extractVideoIdFromAny(html);
       if (directVid) return { status: 'live', videoId: directVid };
     } catch (err) {
-      primaryErr = err;
+      htmlErr = err;
     }
 
-    // Fallback only for unknown/consent-blocked pages (not for network/HTTP errors).
-    if (!primaryErr && channelId) {
-      try {
-        const embedHtml = await fetchText(`https://www.youtube.com/embed/live_stream?channel=${channelId}&hl=en&gl=BD`);
-        const vid = extractVideoIdFromAny(embedHtml);
-        if (vid) return { status: 'live', videoId: vid };
-      } catch {
-        // ignore fallback errors
-      }
-    }
-
-    if (primaryErr) throw primaryErr;
-    throw new Error('Unrecognised YouTube page');
+    throw apiErr || htmlErr || new Error('Unrecognised YouTube page');
   }
 
   async function refresh(key, source, prev, lastForcedAt) {
