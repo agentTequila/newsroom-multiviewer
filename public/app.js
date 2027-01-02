@@ -1267,6 +1267,23 @@ function toggleSidebar() {
   dispatch({ type: 'toggleCollapsed' });
 }
 
+function closeSidebarOverlay() {
+  if (!isNarrow() || store.ui.collapsed) return;
+  toggleSidebar();
+  const toggle = byId('sidebar-toggle-btn');
+  if (toggle) toggle.focus({ preventScroll: true });
+}
+
+function clearSidebarSearch() {
+  const input = byId('search-input');
+  if (!input || document.activeElement !== input || !input.value) return false;
+  input.value = '';
+  sidebar.query = '';
+  renderSidebar();
+  input.focus();
+  return true;
+}
+
 function handleGlobalKeydown(e) {
   const key = e.key;
   const openDialogEl = document.querySelector('dialog[open]');
@@ -1276,9 +1293,13 @@ function handleGlobalKeydown(e) {
     if (!byId('layout-popover').hidden) { closePopover(); return; }
     if (dragPayload) { endDrag(); return; }
     if (document.fullscreenElement) return; // browser exits fullscreen first
+    if (screen === 'wall' && clearSidebarSearch()) {
+      e.preventDefault();
+      return;
+    }
     if (screen === 'wall' && isNarrow() && !store.ui.collapsed) {
       e.preventDefault();
-      toggleSidebar();
+      closeSidebarOverlay();
       return;
     }
     if (screen === 'wall' && store.current.expanded !== null) {
@@ -1436,7 +1457,7 @@ function initEvents() {
   byId('resync-all-btn').addEventListener('click', resyncAllVisible);
   byId('fullscreen-btn').addEventListener('click', toggleFullscreen);
   byId('sidebar-toggle-btn').addEventListener('click', toggleSidebar);
-  byId('sidebar-backdrop').addEventListener('click', () => { if (!store.ui.collapsed) toggleSidebar(); });
+  byId('sidebar-backdrop').addEventListener('click', closeSidebarOverlay);
   byId('wall-notice-close').addEventListener('click', () => {
     clearTimeout(wallNoticeTimer);
     byId('wall-notice').hidden = true;

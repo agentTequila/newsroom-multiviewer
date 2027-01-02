@@ -60,17 +60,29 @@ test('deleting a custom link keeps the sidebar open for more management', () => 
   assert.doesNotMatch(deleteBranch, /closeSidebarAfterPick/);
 });
 
-test('Escape closes the sidebar overlay on narrow screens before tile expansion', () => {
+test('Escape clears a focused search first, then closes the narrow sidebar with focus restored', () => {
   const body = functionBody('handleGlobalKeydown');
   const escapeStart = body.indexOf("if (key === 'Escape')");
   const escapeEnd = body.indexOf("if (key === 'ArrowLeft')");
   const escapeBranch = body.slice(escapeStart, escapeEnd);
-  assert.match(escapeBranch, /isNarrow\(\)/);
-  assert.match(escapeBranch, /toggleSidebar\(\)/);
+  assert.match(escapeBranch, /clearSidebarSearch\(\)/);
+  assert.match(escapeBranch, /closeSidebarOverlay\(\)/);
   assert.ok(
-    escapeBranch.indexOf('isNarrow()') < escapeBranch.indexOf('expanded !== null'),
+    escapeBranch.indexOf('closeSidebarOverlay()') < escapeBranch.indexOf('expanded !== null'),
     'sidebar closes before expanded-tile Escape handling',
   );
+
+  const closeBody = functionBody('closeSidebarOverlay');
+  assert.match(closeBody, /toggleSidebar\(\)/);
+  assert.match(closeBody, /sidebar-toggle-btn/);
+  assert.match(closeBody, /\.focus\(/);
+
+  const clearBody = functionBody('clearSidebarSearch');
+  assert.match(clearBody, /document\.activeElement !== input/);
+  assert.match(clearBody, /sidebar\.query = ''/);
+  assert.match(clearBody, /renderSidebar\(\)/);
+
+  assert.match(app, /sidebar-backdrop'\)\.addEventListener\('click', closeSidebarOverlay\)/);
 });
 
 test('sidebar toggle is linked to the sidebar and empty channel copy is clear', () => {

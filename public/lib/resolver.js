@@ -1,7 +1,13 @@
 // Resolves a YouTube channel source to its current live video ID,
 // with an async cache adapter, stale-on-error fallback, and force rate limit.
 
-import { parseLivePage, parsePlayerLive, sourceKey } from './youtube.js';
+import {
+  CHANNEL_ID,
+  VIDEO_ID,
+  parseLivePage,
+  parsePlayerLive,
+  sourceKey,
+} from './youtube.js';
 
 const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
@@ -14,10 +20,6 @@ const LOOKUP_FAILED = 'YouTube lookup failed';
 // endpoint is not bot-gated like the channel /live HTML page is from edge IPs.
 const INNERTUBE_KEY = 'AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8';
 const INNERTUBE_CLIENT_VERSION = '2.20261222.00.00';
-const INNERTUBE_RESOLVE_URL =
-  `https://www.youtube.com/youtubei/v1/navigation/resolve_url?key=${INNERTUBE_KEY}`;
-const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
-const CHANNEL_ID = /^UC[A-Za-z0-9_-]{22}$/;
 
 export const RESOLVER_DEFAULTS = {
   ttl: { live: 180_000, offline: 60_000, error: 20_000 },
@@ -151,9 +153,16 @@ export function createResolver(options = {}) {
     const videoId = endpoint.watchEndpoint && endpoint.watchEndpoint.videoId;
     if (typeof videoId === 'string' && VIDEO_ID.test(videoId)) {
       if (verifyInnertubeLive) {
-        const liveState = await verifyInnertubeVideo(videoId);
+        let liveState = 'unknown';
+        try {
+          liveState = await verifyInnertubeVideo(videoId);
+        } catch {
+          // Verification is a safety check, not a prerequisite. A throttled or
+          // timing-out player request must not discard the route-resolved ID.
+          liveState = 'unknown';
+        }
         if (liveState === 'offline') return { status: 'offline' };
-        if (liveState !== 'live') return { status: 'unknown' };
+        if (liveState !== 'live') return { status: 'unknown', videoId };
       }
       return { status: 'live', videoId };
     }
@@ -178,6 +187,7 @@ export function createResolver(options = {}) {
     // Primary: structured innertube route resolution. Works from Cloudflare's
     // edge where YouTube serves a bot/consent page instead of the live HTML.
     let apiErr = null;
+    let candidateVideoId = null;
     try {
       const outcome = await resolveViaInnertube(pageUrl);
       if (outcome.status === 'live') {
@@ -187,6 +197,7 @@ export function createResolver(options = {}) {
         if (source.handle && outcome.channelId) handleToChannel.set(source.handle, outcome.channelId);
         return { status: 'offline' };
       }
+      candidateVideoId = outcome.videoId || null;
     } catch (err) {
       apiErr = err;
     }
@@ -208,6 +219,13 @@ export function createResolver(options = {}) {
       if (directVid) return { status: 'live', videoId: directVid };
     } catch (err) {
       htmlErr = err;
+    }
+
+    // The route endpoint already identified a watch video. If verification and
+    // HTML scraping were both inconclusive, letting the tile's player recover
+    // the ID is better than dropping to the unavailable muted embed fallback.
+    if (candidateVideoId && VIDEO_ID.test(candidateVideoId)) {
+      return { status: 'live', videoId: candidateVideoId };
     }
 
     throw apiErr || htmlErr || new Error('Unrecognised YouTube page');

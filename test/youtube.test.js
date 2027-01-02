@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   parseYouTubeInput,
   parseLivePage,
+  parsePlayerLive,
   parseOEmbedAuthor,
   isValidSource,
   normalizeSource,
@@ -92,6 +93,25 @@ test('non-string live page input is unknown', () => {
   for (const value of [null, undefined, 42, {}, []]) {
     assert.deepEqual(parseLivePage(value), { status: 'unknown' });
   }
+});
+
+test('parsePlayerLive trusts live video details despite UNPLAYABLE status', () => {
+  assert.equal(parsePlayerLive({
+    playabilityStatus: { status: 'UNPLAYABLE' },
+    videoDetails: { videoId: 'Gd66yq0Qy8Q', isLive: true },
+  }, 'Gd66yq0Qy8Q'), 'live');
+});
+
+test('parsePlayerLive identifies ended, VOD and upcoming videos as offline', () => {
+  assert.equal(parsePlayerLive({ videoDetails: { videoId: 'v', isLive: false } }, 'v'), 'offline');
+  assert.equal(parsePlayerLive({ videoDetails: { videoId: 'v', isUpcoming: true } }, 'v'), 'offline');
+  assert.equal(parsePlayerLive({ playabilityStatus: { status: 'LIVE_STREAM_OFFLINE' } }, 'v'), 'offline');
+});
+
+test('parsePlayerLive rejects mismatched or incomplete details and malformed input', () => {
+  assert.equal(parsePlayerLive({ videoDetails: { videoId: 'other', isLive: true } }, 'v'), 'unknown');
+  assert.equal(parsePlayerLive({ playabilityStatus: { status: 'LOGIN_REQUIRED' } }, 'v'), 'unknown');
+  assert.equal(parsePlayerLive(null, 'v'), 'unknown');
 });
 
 test('validates sources', () => {

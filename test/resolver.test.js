@@ -158,6 +158,46 @@ test('a failed player verification falls back to the channel HTML page', async (
   assert.equal(h.calls.length, 3);
 });
 
+test('an inconclusive player result still fails open to the route video after HTML is unknown', async () => {
+  const consent = () => ok('<html><body>Before you continue to YouTube</body></html>');
+  const h = harness([API_LIVE(), PLAYER_UNKNOWN(), consent], { verifyLive: true });
+  assert.deepEqual(await h.resolver.resolve(CH), { status: 'live', videoId: 'Gd66yq0Qy8Q' });
+  assert.equal(h.calls.length, 3);
+});
+
+test('a player/HTML failure still fails open to the route-resolved video id', async () => {
+  const h = harness([API_LIVE(), fail, fail], { verifyLive: true });
+  assert.deepEqual(await h.resolver.resolve(CH), { status: 'live', videoId: 'Gd66yq0Qy8Q' });
+  assert.equal(h.calls.length, 3);
+});
+
+test('production default verifies a route live result with a player request', async () => {
+  const calls = [];
+  const fetchImpl = async (url, init) => {
+    calls.push({ url, init });
+    if (url.includes('/navigation/resolve_url')) return API_LIVE();
+    if (url.includes('/youtubei/v1/player')) return PLAYER_LIVE();
+    return ok(LIVE());
+  };
+  const resolver = createResolver({ fetchImpl, now: () => 1_000_000, cache: memoryCache() });
+  assert.deepEqual(await resolver.resolve(CH), { status: 'live', videoId: 'Gd66yq0Qy8Q' });
+  assert.equal(calls.length, 2);
+  assert.match(calls[0].url, /\/navigation\/resolve_url\?key=/);
+  assert.match(calls[1].url, /\/youtubei\/v1\/player\?key=/);
+});
+
+test('production default does not call player for a browse-only offline route', async () => {
+  const calls = [];
+  const fetchImpl = async (url) => {
+    calls.push(url);
+    return API_OFFLINE();
+  };
+  const resolver = createResolver({ fetchImpl, now: () => 1_000_000, cache: memoryCache() });
+  assert.deepEqual(await resolver.resolve(CH), { status: 'offline' });
+  assert.equal(calls.length, 1);
+  assert.match(calls[0], /\/navigation\/resolve_url\?key=/);
+});
+
 test('falls back to the channel HTML page when the innertube endpoint fails', async () => {
   const h = harness([fail, ok(LIVE())]);
   assert.deepEqual(await h.resolver.resolve(CH), { status: 'live', videoId: 'Gd66yq0Qy8Q' });

@@ -1,8 +1,8 @@
 // Parsing and validation for YouTube links and channel /live pages.
 // Pure functions only: no network, no state.
 
-const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
-const CHANNEL_ID = /^UC[A-Za-z0-9_-]{22}$/;
+export const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
+export const CHANNEL_ID = /^UC[A-Za-z0-9_-]{22}$/;
 const HANDLE = /^(@[A-Za-z0-9._-]+|\/(c|user)\/[A-Za-z0-9._-]+)$/;
 const HANDLE_SEGMENT = /^@[A-Za-z0-9._-]+$/;
 const NAME_SEGMENT = /^[A-Za-z0-9._-]+$/;
