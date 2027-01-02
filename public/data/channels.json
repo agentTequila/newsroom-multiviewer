@@ -107,8 +107,8 @@
       },
       "logo": "https://yt3.googleusercontent.com/ytc/AIdro_mcjICfjqYwOn4eljNmtsZLBpOmW0t0JlzJUhXSslAkBVo=s88-c-k-c0x00ffffff-no-rj",
       "source": {
-        "type": "youtubeChannel",
-        "channelId": "UCUvXoiDEKI8VZJrr58g4VAw"
+        "type": "youtubeVideo",
+        "videoId": "VugdU1G5OiA"
       }
     },
     {
@@ -377,8 +377,8 @@
       },
       "logo": "https://yt3.googleusercontent.com/yFoFpW9JZXbCkMbrc7fc0NJP_1ZqM-aUgIbikDNW_jxudVKod0hU4sdXDjgJR4Y1N7Vz1BiXDPg=s88-c-k-c0x00ffffff-no-rj",
       "source": {
-        "type": "youtubeChannel",
-        "channelId": "UC2HXZuHFLddZib4gDl1m6cA"
+        "type": "youtubeVideo",
+        "videoId": "TQjW4LXchXc"
       }
     },
     {
