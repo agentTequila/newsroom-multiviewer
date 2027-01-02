@@ -144,6 +144,18 @@ export function createPlayer(hostEl, { videoId, quality = 'auto', onReady, onErr
       currentQuality = next;
       applyQuality();
     },
+    getCurrentTime() {
+      return call('getCurrentTime');
+    },
+    getDuration() {
+      return call('getDuration');
+    },
+    getVideoData() {
+      return call('getVideoData');
+    },
+    seekTo(seconds, allowSeekAhead = true) {
+      call('seekTo', seconds, allowSeekAhead);
+    },
     destroy() {
       if (destroyed) return;
       destroyed = true;

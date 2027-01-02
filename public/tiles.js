@@ -16,6 +16,7 @@ export const TILE_TIMINGS = {
   problemRepeatMs: 30_000,
   pauseRecoverMs: 2_000,
   visibilityStaleMs: 30_000,
+  liveEdgeToleranceSec: 30,
   flashMs: 5_000,
 };
 
@@ -68,6 +69,7 @@ export function createTile(options) {
   let lastResolveAt = 0;
   let pendingRestartNotice = null;
   let desiredAudio = { unmuted: false, volume: 100 };
+  let liveEdgeSeeked = false;
 
   function defaultLabel(s) {
     const fixed = isFixed(snapshot);
@@ -176,6 +178,30 @@ export function createTile(options) {
     }
   }
 
+  function syncLiveEdge({ force = false } = {}) {
+    if (!player) return;
+    let data = null;
+    try {
+      data = typeof player.getVideoData === 'function' ? player.getVideoData() : null;
+    } catch {
+      return;
+    }
+    if (!data || data.isLive !== true) return;
+    let duration;
+    let current;
+    try {
+      duration = Number(typeof player.getDuration === 'function' ? player.getDuration() : NaN);
+      current = Number(typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : NaN);
+    } catch {
+      return;
+    }
+    if (!Number.isFinite(duration) || !Number.isFinite(current) || duration <= 0) return;
+    if (duration - current <= timings.liveEdgeToleranceSec) return;
+    if (!force && liveEdgeSeeked) return;
+    liveEdgeSeeked = true;
+    try { player.seekTo(duration, true); } catch { /* ignore */ }
+  }
+
   function showRestartFlash(at) {
     if (!flashEl) return;
     if (flashTimerId !== null) clearTimeout(flashTimerId);
@@ -220,6 +246,7 @@ export function createTile(options) {
 
   function mountPlayer(id) {
     const seq = ++playerSeq;
+    liveEdgeSeeked = false;
     setStatus('loading');
     const p = createPlayerImpl(playerHostEl, {
       videoId: id,
@@ -259,6 +286,7 @@ export function createTile(options) {
         setStatus('playing');
       }
       applyAudio();
+      syncLiveEdge();
       if (pendingRestartNotice !== null) {
         const at = pendingRestartNotice;
         pendingRestartNotice = null;
@@ -527,6 +555,7 @@ export function createTile(options) {
     if (player && status !== 'playing' && !embedBlocked) {
       try { player.play(); } catch { /* ignore */ }
     }
+    syncLiveEdge({ force: true });
 
     if (
       autoUpdate &&
